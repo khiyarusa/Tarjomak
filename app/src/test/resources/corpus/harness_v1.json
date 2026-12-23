@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "cases": [
+    {
+      "id": "ui-settings-light",
+      "kind": "ui",
+      "imageWidth": 1080,
+      "imageHeight": 2400,
+      "blocks": [
+        {
+          "text": "Settings",
+          "box": { "x": 0.08, "y": 0.05, "width": 0.32, "height": 0.03 },
+          "confidence": 0.97,
+          "lines": [
+            {
+              "text": "Settings",
+              "box": { "x": 0.08, "y": 0.05, "width": 0.32, "height": 0.03 },
+              "confidence": 0.97,
+              "angle": 0,
+              "elements": [
+                { "text": "Settings", "box": { "x": 0.08, "y": 0.05, "width": 0.32, "height": 0.03 }, "confidence": 0.97 }
+              ]
+            }
+          ]
+        },
+        {
+          "text": "Wi-Fi",
+          "box": { "x": 0.08, "y": 0.12, "width": 0.14, "height": 0.025 },
+          "confidence": 0.93,
+          "lines": []
+        }
+      ]
+    },
+    {
+      "id": "game-quest-dark",
+      "kind": "game",
+      "imageWidth": 1440,
+      "imageHeight": 3200,
+      "blocks": [
+        {
+          "text": "Find the lost key in the old mill.",
+          "box": { "x": 0.1, "y": 0.72, "width": 0.8, "height": 0.06 },
+          "confidence": 0.88,
+          "lines": [
+            {
+              "text": "Find the lost key in the old mill.",
+              "box": { "x": 0.1, "y": 0.72, "width": 0.8, "height": 0.06 },
+              "confidence": 0.88,
+              "angle": -1.5,
+              "elements": [
+                { "text": "Find", "box": { "x": 0.1, "y": 0.72, "width": 0.1, "height": 0.06 }, "confidence": 0.9 },
+                { "text": "key", "box": { "x": 0.38, "y": 0.72, "width": 0.09, "height": 0.06 }, "confidence": 0.86 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shopping-price-bidi",
+      "kind": "shopping",
+      "imageWidth": 1080,
+      "imageHeight": 2340,
+      "blocks": [
+        {
+          "text": "Total: $49.90",
+          "box": { "x": 0.55, "y": 0.9, "width": 0.35, "height": 0.04 },
+          "confidence": 0.91,
+          "lines": []
+        }
+      ]
+    }
+  ]
+}

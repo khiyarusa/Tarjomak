@@ -78,4 +78,11 @@
     <string name="action_choose_another">Choose another</string>
     <string name="action_paste_again">Paste again</string>
     <string name="import_preview_description">Imported image preview</string>
+    <string name="ocr_processing">Recognizing text…</string>
+    <string name="ocr_result_summary">%1$d text blocks found</string>
+    <string name="ocr_result_empty">No readable text was found.</string>
+    <string name="ocr_no_text_title">No text found</string>
+    <string name="ocr_no_text_body">Try a sharper screenshot or crop the text area.</string>
+    <string name="ocr_failed_title">Text recognition failed</string>
+    <string name="ocr_failed_body">The image is still imported. Try another image.</string>
 </resources>

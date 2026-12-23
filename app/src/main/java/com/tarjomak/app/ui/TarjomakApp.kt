@@ -62,6 +62,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -87,6 +88,10 @@ import com.tarjomak.app.importer.ImportFailure
 import com.tarjomak.app.importer.ImportLoadResult
 import com.tarjomak.app.importer.ImageImporter
 import com.tarjomak.app.importer.ShareImport
+import com.tarjomak.app.ocr.MlKitLatinEngine
+import com.tarjomak.app.ocr.OcrImageInput
+import com.tarjomak.app.ocr.OcrOutcome
+import com.tarjomak.app.ocr.OcrResult
 import com.tarjomak.app.ui.navigation.AppDestination
 import com.tarjomak.app.ui.theme.LocalReducedMotion
 import com.tarjomak.app.ui.theme.TarjomakTheme
@@ -254,6 +259,14 @@ private sealed interface ImportUiState {
 
 private enum class RetryAction { NONE, PICK, CLIPBOARD }
 
+private sealed interface OcrUiState {
+    data object Idle : OcrUiState
+    data object Loading : OcrUiState
+    data class Done(val result: OcrResult) : OcrUiState
+    data object NoText : OcrUiState
+    data object Failed : OcrUiState
+}
+
 @Composable
 private fun HomeScreen(
     externalImport: ShareImport?,
@@ -264,8 +277,13 @@ private fun HomeScreen(
     val palette = MaterialTheme.colorScheme
     val context = LocalContext.current
     var importState by remember { mutableStateOf<ImportUiState>(ImportUiState.Idle) }
+    var ocrState by remember { mutableStateOf<OcrUiState>(OcrUiState.Idle) }
     var pendingUri by remember { mutableStateOf<Uri?>(null) }
     var retryAction by remember { mutableStateOf(RetryAction.NONE) }
+    val ocrEngine = remember { MlKitLatinEngine() }
+    DisposableEffect(ocrEngine) {
+        onDispose { ocrEngine.close() }
+    }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) {
             retryAction = RetryAction.PICK
@@ -314,15 +332,28 @@ private fun HomeScreen(
     LaunchedEffect(pendingUri) {
         val uri = pendingUri ?: return@LaunchedEffect
         importState = ImportUiState.Loading
+        ocrState = OcrUiState.Idle
         val result = withContext(Dispatchers.IO) { ImageImporter.load(context, uri) }
-        importState = when (result) {
+        when (result) {
             is ImportLoadResult.Success -> {
                 retryAction = RetryAction.NONE
-                ImportUiState.ImageReady(result.image)
+                importState = ImportUiState.ImageReady(result.image)
+                ocrState = OcrUiState.Loading
+                val outcome = ocrEngine.recognize(
+                    OcrImageInput(
+                        bitmap = result.image.bitmap,
+                        width = result.image.bitmap.width,
+                        height = result.image.bitmap.height,
+                    ),
+                )
+                ocrState = when (outcome) {
+                    is OcrOutcome.Success -> if (outcome.result.isEmpty) OcrUiState.NoText else OcrUiState.Done(outcome.result)
+                    is OcrOutcome.Failure -> OcrUiState.Failed
+                }
             }
             is ImportLoadResult.Failure -> {
                 retryAction = RetryAction.PICK
-                if (result.reason == ImportFailure.TOO_LARGE) {
+                importState = if (result.reason == ImportFailure.TOO_LARGE) {
                     ImportUiState.Error(R.string.import_too_large_title, R.string.import_too_large_body)
                 } else {
                     ImportUiState.Error(R.string.import_error_title, R.string.import_error_body)
@@ -469,6 +500,8 @@ private fun HomeScreen(
             onChooseAnother = launchPicker,
             onPasteAgain = pasteClipboard,
         )
+
+        OcrStatusCard(state = ocrState)
 
         Card(
             shape = RoundedCornerShape(24.dp),
@@ -646,6 +679,89 @@ private fun ImportStatusCard(
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun OcrStatusCard(state: OcrUiState) {
+    val palette = MaterialTheme.colorScheme
+    when (state) {
+        OcrUiState.Idle -> Unit
+        OcrUiState.Loading -> Card(
+            shape = RoundedCornerShape(22.dp),
+            colors = CardDefaults.cardColors(containerColor = palette.surfaceVariant),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.5.dp)
+                Text(
+                    text = stringResource(R.string.ocr_processing),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = palette.onSurfaceVariant,
+                )
+            }
+        }
+        is OcrUiState.Done -> Card(
+            shape = RoundedCornerShape(22.dp),
+            colors = CardDefaults.cardColors(containerColor = palette.surface),
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.ocr_result_summary, state.result.blocks.size),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = palette.onSurface,
+                )
+                Text(
+                    text = state.result.blocks.take(3).joinToString(" · ") { it.text.trim() }.take(160),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = palette.onSurfaceVariant,
+                    maxLines = 3,
+                )
+            }
+        }
+        OcrUiState.NoText -> StatusInfoCard(
+            title = stringResource(R.string.ocr_no_text_title),
+            body = stringResource(R.string.ocr_no_text_body),
+            isError = false,
+        )
+        OcrUiState.Failed -> StatusInfoCard(
+            title = stringResource(R.string.ocr_failed_title),
+            body = stringResource(R.string.ocr_failed_body),
+            isError = true,
+        )
+    }
+}
+
+@Composable
+private fun StatusInfoCard(title: String, body: String, isError: Boolean) {
+    val palette = MaterialTheme.colorScheme
+    Card(
+        shape = RoundedCornerShape(22.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = if (isError) palette.errorContainer else palette.surfaceVariant,
+        ),
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                color = if (isError) palette.onErrorContainer else palette.onSurface,
+            )
+            Text(
+                text = body,
+                style = MaterialTheme.typography.bodyMedium,
+                color = if (isError) palette.onErrorContainer else palette.onSurfaceVariant,
+            )
         }
     }
 }

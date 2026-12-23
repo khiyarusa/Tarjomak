@@ -78,4 +78,11 @@
     <string name="action_choose_another">انتخاب عکس دیگر</string>
     <string name="action_paste_again">چسباندن دوباره</string>
     <string name="import_preview_description">پیش‌نمایش تصویر واردشده</string>
+    <string name="ocr_processing">در حال تشخیص متن…</string>
+    <string name="ocr_result_summary">%1$d بلوک متنی پیدا شد</string>
+    <string name="ocr_result_empty">متن خوانایی پیدا نشد.</string>
+    <string name="ocr_no_text_title">متنی پیدا نشد</string>
+    <string name="ocr_no_text_body">یک اسکرین‌شات واضح‌تر امتحان کن یا ناحیه متن را برش بده.</string>
+    <string name="ocr_failed_title">تشخیص متن ناموفق بود</string>
+    <string name="ocr_failed_body">تصویر همچنان وارد شده است. عکس دیگری را امتحان کن.</string>
 </resources>
