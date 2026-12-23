@@ -81,6 +81,20 @@ jobs:
         run: chmod +x gradlew
       - name: Lint, unit tests and assemble offline debug
         run: ./gradlew :app:lintOfflineDebug :app:testOfflineDebugUnitTest :app:assembleOfflineDebug --no-daemon --stacktrace
+      - name: Merged manifest privacy audit
+        run: |
+          MANIFEST=$(find app/build/intermediates -name AndroidManifest.xml | grep -iE 'merged_manifest|merged_manifests' | grep -i offline | head -1)
+          if [ -z "$MANIFEST" ]; then
+            echo "Merged manifest not found"
+            exit 1
+          fi
+          echo "Merged manifest: $MANIFEST"
+          grep -E 'uses-permission|uses-feature' "$MANIFEST" || echo "(no uses-permission/uses-feature)"
+          if grep -E 'android.permission.(INTERNET|ACCESS_NETWORK_STATE|ACCESS_WIFI_STATE)|com.google.android.gms.permission.AD_ID' "$MANIFEST"; then
+            echo "Forbidden permission found in merged manifest"
+            exit 1
+          fi
+          echo "Merged manifest audit OK"
       - name: Upload offline debug APK
         uses: actions/upload-artifact@v4
         with:
