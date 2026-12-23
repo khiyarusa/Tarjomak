@@ -353,6 +353,8 @@ fun ResultScreen(result: ResultData, onClose: () -> Unit) {
                                 }
                             },
                     ) {
+                        val imageBoxWidth = maxWidth
+                        val imageBoxHeight = maxHeight
                         Image(
                             bitmap = result.bitmap,
                             contentDescription = null,
@@ -371,10 +373,10 @@ fun ResultScreen(result: ResultData, onClose: () -> Unit) {
                                 },
                         ) {
                             result.blocks.forEach { block ->
-                                val cardOffsetX = maxWidth * block.box.x
-                                val cardOffsetY = maxHeight * block.box.y
-                                val cardWidth = (maxWidth * block.box.width).coerceAtLeast(52.dp)
-                                val cardHeight = (maxHeight * block.box.height).coerceAtLeast(30.dp)
+                                val cardOffsetX = imageBoxWidth * block.box.x
+                                val cardOffsetY = imageBoxHeight * block.box.y
+                                val cardWidth = (imageBoxWidth * block.box.width).coerceAtLeast(52.dp)
+                                val cardHeight = (imageBoxHeight * block.box.height).coerceAtLeast(30.dp)
                                 Surface(
                                     modifier = Modifier
                                         .offset(x = cardOffsetX, y = cardOffsetY)
