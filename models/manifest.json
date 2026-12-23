@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "packs": [
     {
       "id": "en-fa",
@@ -46,6 +46,48 @@
     {
       "id": "ru-fa",
       "via": "en"
+    }
+  ],
+  "engineTiers": [
+    {
+      "id": "bergamot-light",
+      "mode": "offline",
+      "license": "MPL-2.0",
+      "status": "default"
+    },
+    {
+      "id": "argos-opus",
+      "mode": "offline",
+      "status": "spike-44"
+    },
+    {
+      "id": "mlkit-translate",
+      "mode": "downloadable-offline",
+      "status": "optional-45"
+    },
+    {
+      "id": "large-model-quality",
+      "mode": "offline-optional",
+      "status": "spike-54"
+    },
+    {
+      "id": "online-byok",
+      "mode": "online-opt-in",
+      "status": "56-59"
+    }
+  ],
+  "ocrEngines": [
+    {
+      "id": "mlkit-bundled",
+      "status": "default"
+    },
+    {
+      "id": "pp-ocr-onnx",
+      "status": "stage-46"
+    },
+    {
+      "id": "tesseract",
+      "status": "fallback"
     }
   ]
 }

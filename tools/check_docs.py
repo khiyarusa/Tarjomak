@@ -16,8 +16,8 @@ for p in mds:
 stages=[f for f in mds if '/docs/stages/stage-' in f]
 skills=[f for f in mds if '/.opencode/skills/' in f]
 print(f'markdown files: {len(mds)}, stages: {len(stages)}, skills: {len(skills)}')
-if len(stages)!=40: errors.append(f'expected 40 stages, got {len(stages)}')
-if len(skills)!=20: errors.append(f'expected 20 skills, got {len(skills)}')
+if len(stages)!=70: errors.append(f'expected 70 stages, got {len(stages)}')
+if len(skills)!=28: errors.append(f'expected 28 skills, got {len(skills)}')
 if errors:
     print('\n'.join(errors)); sys.exit(1)
 print('docs check OK')

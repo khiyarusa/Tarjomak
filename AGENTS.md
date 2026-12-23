@@ -28,3 +28,7 @@ You are the building agent. Muse supervises and writes docs; you implement.
 - Animations everywhere, varied per element, modern lively menu; never dry/dead/crowded.
 - Heavy work on GitHub Actions; super optimized; think through all edge cases (`docs/22-edge-cases-probabilities.md`).
 - Lessons from past projects (`docs/19-lessons-from-past-projects.md`) are enforceable rules.
+
+## Deepening additions (2026-12-24)
+- All languages via docs/41; quality via docs/42; online BYOK via docs/43.
+- Stages 00–69, skills 28. Re-verify research claims officially at integration.

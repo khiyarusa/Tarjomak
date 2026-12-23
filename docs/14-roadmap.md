@@ -10,3 +10,6 @@
 - Desktop companion sharing Rust core.
 - Community glossary packs (offline files, signed manifests).
 Each item needs its own spec; nothing here is promised in v1 UI copy.
+
+## Deepened roadmap
+Stages 40–69: research, registry/routing, catalogs, OCR ensemble, quality, large models, BYOK, packs, evaluation, release.
