@@ -102,4 +102,16 @@
     <string name="direction_en_fa_short">EN → FA</string>
     <string name="direction_pack_ready">Pack ready</string>
     <string name="direction_pack_missing">Pack not installed</string>
+    <string name="result_title">Translation result</string>
+    <string name="result_original_label">Original</string>
+    <string name="result_translation_label">Translation</string>
+    <string name="result_confidence">Confidence: %1$d%%</string>
+    <string name="result_low_confidence">Low confidence</string>
+    <string name="result_needs_review">Needs review — original kept available</string>
+    <string name="result_back">Back</string>
+    <string name="result_tap_hint">Tap a card for details · pinch to zoom</string>
+    <string name="result_translating">Translating… %1$d of %2$d</string>
+    <string name="result_ready">Translation ready</string>
+    <string name="result_view">View translated overlay</string>
+    <string name="result_no_text">No readable text to overlay</string>
 </resources>

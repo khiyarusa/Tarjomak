@@ -102,4 +102,16 @@
     <string name="direction_en_fa_short">EN → FA</string>
     <string name="direction_pack_ready">Пакет готов</string>
     <string name="direction_pack_missing">Пакет не установлен</string>
+    <string name="result_title">Результат перевода</string>
+    <string name="result_original_label">Оригинал</string>
+    <string name="result_translation_label">Перевод</string>
+    <string name="result_confidence">Уверенность: %1$d%%</string>
+    <string name="result_low_confidence">Низкая уверенность</string>
+    <string name="result_needs_review">Нужна проверка — оригинал остаётся доступен</string>
+    <string name="result_back">Назад</string>
+    <string name="result_tap_hint">Нажмите на карточку для деталей · масштаб двумя пальцами</string>
+    <string name="result_translating">Перевод… %1$d из %2$d</string>
+    <string name="result_ready">Перевод готов</string>
+    <string name="result_view">Открыть перевод поверх изображения</string>
+    <string name="result_no_text">Нет читаемого текста для наложения</string>
 </resources>

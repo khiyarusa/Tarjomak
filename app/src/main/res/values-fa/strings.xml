@@ -102,4 +102,16 @@
     <string name="direction_en_fa_short">انگلیسی → فارسی</string>
     <string name="direction_pack_ready">بسته آماده است</string>
     <string name="direction_pack_missing">بسته نصب نشده</string>
+    <string name="result_title">نتیجه ترجمه</string>
+    <string name="result_original_label">متن اصلی</string>
+    <string name="result_translation_label">ترجمه</string>
+    <string name="result_confidence">اطمینان: %1$d%%</string>
+    <string name="result_low_confidence">اطمینان کم</string>
+    <string name="result_needs_review">نیاز به بازبینی — متن اصلی در دسترس است</string>
+    <string name="result_back">بازگشت</string>
+    <string name="result_tap_hint">برای جزئیات روی کارت بزن · برای زوم دو انگشت بکش</string>
+    <string name="result_translating">در حال ترجمه… %1$d از %2$d</string>
+    <string name="result_ready">ترجمه آماده است</string>
+    <string name="result_view">دیدن ترجمه روی تصویر</string>
+    <string name="result_no_text">متن خوانایی برای نمایش روی تصویر نیست</string>
 </resources>

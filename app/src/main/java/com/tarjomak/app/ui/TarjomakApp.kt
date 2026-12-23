@@ -73,6 +73,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -92,12 +93,23 @@ import com.tarjomak.app.ocr.MlKitLatinEngine
 import com.tarjomak.app.ocr.OcrImageInput
 import com.tarjomak.app.ocr.OcrOutcome
 import com.tarjomak.app.ocr.OcrResult
+import com.tarjomak.app.translate.EnFaTranslator
+import com.tarjomak.app.translate.FaEnTranslator
+import com.tarjomak.app.translate.PipelineEvent
+import com.tarjomak.app.translate.PipelineInput
+import com.tarjomak.app.translate.PipelineSegment
+import com.tarjomak.app.translate.TranslatedSegment
 import com.tarjomak.app.translate.TranslationDirection
+import com.tarjomak.app.translate.TranslationPipeline
+import com.tarjomak.app.ui.result.ResultBlockUi
+import com.tarjomak.app.ui.result.ResultData
+import com.tarjomak.app.ui.result.ResultScreen
 import com.tarjomak.app.ui.navigation.AppDestination
 import com.tarjomak.app.ui.theme.LocalReducedMotion
 import com.tarjomak.app.ui.theme.TarjomakTheme
 import com.tarjomak.app.ui.theme.motionDuration
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -152,6 +164,7 @@ private fun MainShell(
     onExternalImportConsumed: () -> Unit,
 ) {
     var destination by rememberSaveable { mutableStateOf(AppDestination.HOME) }
+    var resultScreen by remember { mutableStateOf<ResultData?>(null) }
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val placeholderText = stringResource(R.string.screen_placeholder)
@@ -164,6 +177,12 @@ private fun MainShell(
     }
     val reduced = LocalReducedMotion.current
     val enterMs = motionDuration(reduced, 260)
+
+    val activeResult = resultScreen
+    if (activeResult != null) {
+        ResultScreen(result = activeResult, onClose = { resultScreen = null })
+        return
+    }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -194,6 +213,7 @@ private fun MainShell(
                         externalImport = externalImport,
                         onExternalImportConsumed = onExternalImportConsumed,
                         onAction = showPlaceholder,
+                        onOpenResult = { resultScreen = it },
                     )
                     AppDestination.HISTORY -> PlaceholderScreen(
                         icon = Icons.Rounded.History,
@@ -283,6 +303,7 @@ private fun HomeScreen(
     externalImport: ShareImport?,
     onExternalImportConsumed: () -> Unit,
     onAction: () -> Unit,
+    onOpenResult: (ResultData) -> Unit,
 ) {
     val reduced = LocalReducedMotion.current
     val palette = MaterialTheme.colorScheme
@@ -291,6 +312,8 @@ private fun HomeScreen(
     var ocrState by remember { mutableStateOf<OcrUiState>(OcrUiState.Idle) }
     var pendingUri by remember { mutableStateOf<Uri?>(null) }
     var retryAction by remember { mutableStateOf(RetryAction.NONE) }
+    var resultData by remember { mutableStateOf<ResultData?>(null) }
+    var translationProgress by remember { mutableStateOf<Pair<Int, Int>?>(null) }
     val ocrEngine = remember { MlKitLatinEngine() }
     DisposableEffect(ocrEngine) {
         onDispose { ocrEngine.close() }
@@ -344,6 +367,8 @@ private fun HomeScreen(
         val uri = pendingUri ?: return@LaunchedEffect
         importState = ImportUiState.Loading
         ocrState = OcrUiState.Idle
+        resultData = null
+        translationProgress = null
         val result = withContext(Dispatchers.IO) { ImageImporter.load(context, uri) }
         when (result) {
             is ImportLoadResult.Success -> {
@@ -357,9 +382,51 @@ private fun HomeScreen(
                         height = result.image.bitmap.height,
                     ),
                 )
-                ocrState = when (outcome) {
-                    is OcrOutcome.Success -> if (outcome.result.isEmpty) OcrUiState.NoText else OcrUiState.Done(outcome.result)
-                    is OcrOutcome.Failure -> OcrUiState.Failed
+                when (outcome) {
+                    is OcrOutcome.Success -> {
+                        if (outcome.result.isEmpty) {
+                            ocrState = OcrUiState.NoText
+                        } else {
+                            ocrState = OcrUiState.Done(outcome.result)
+                            val blocks = outcome.result.blocks.filter { it.text.isNotBlank() }
+                            val translator = if (direction == TranslationDirection.FA_EN) FaEnTranslator() else EnFaTranslator()
+                            val pipeline = TranslationPipeline()
+                            val pipelineInput = PipelineInput(
+                                segments = blocks.mapIndexed { idx, block -> PipelineSegment("b$idx", block.text) },
+                                direction = direction,
+                                imageHash = uri.toString(),
+                                ocrVersion = outcome.result.engineVersion,
+                                modelVersion = direction.packId ?: "demo",
+                            )
+                            translationProgress = 0 to blocks.size
+                            val translatedById = mutableMapOf<String, TranslatedSegment>()
+                            pipeline.run(pipelineInput, translator).collect { event ->
+                                if (event is PipelineEvent.SegmentTranslated) {
+                                    translatedById[event.segment.id] = event.segment
+                                    translationProgress = event.completed to event.total
+                                }
+                            }
+                            val imageBitmap: ImageBitmap = result.image.bitmap.asImageBitmap()
+                            resultData = ResultData(
+                                bitmap = imageBitmap,
+                                blocks = blocks.mapIndexed { idx, block ->
+                                    val translated = translatedById["b$idx"]
+                                    ResultBlockUi(
+                                        id = "b$idx",
+                                        original = block.text,
+                                        translated = translated?.translatedText ?: block.text,
+                                        box = block.box,
+                                        confidence = block.confidence,
+                                        needsReview = translated?.needsReview ?: true,
+                                    )
+                                },
+                                imageWidth = result.image.bitmap.width,
+                                imageHeight = result.image.bitmap.height,
+                                direction = direction,
+                            )
+                        }
+                    }
+                    is OcrOutcome.Failure -> ocrState = OcrUiState.Failed
                 }
             }
             is ImportLoadResult.Failure -> {
@@ -529,6 +596,39 @@ private fun HomeScreen(
         )
 
         OcrStatusCard(state = ocrState)
+
+        val progress = translationProgress
+        if (progress != null) {
+            Card(
+                shape = RoundedCornerShape(22.dp),
+                colors = CardDefaults.cardColors(containerColor = palette.surfaceVariant),
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text(
+                        text = if (progress.first < progress.second) {
+                            stringResource(R.string.result_translating, progress.first, progress.second)
+                        } else {
+                            stringResource(R.string.result_ready)
+                        },
+                        style = MaterialTheme.typography.titleMedium,
+                        color = palette.onSurface,
+                    )
+                    val ready = resultData
+                    if (ready != null) {
+                        Button(
+                            onClick = { onOpenResult(ready) },
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                            shape = RoundedCornerShape(16.dp),
+                        ) {
+                            Text(stringResource(R.string.result_view))
+                        }
+                    }
+                }
+            }
+        }
 
         Card(
             shape = RoundedCornerShape(24.dp),
