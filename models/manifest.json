@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "packs": [
+    {
+      "id": "en-fa",
+      "direction": "en->fa",
+      "engine": "bergamot",
+      "approxSizeMB": 20.6,
+      "license": "MPL-2.0",
+      "sha256": "PIN_AT_INTEGRATION",
+      "source": "Mozilla Firefox Translations model registry"
+    },
+    {
+      "id": "fa-en",
+      "direction": "fa->en",
+      "engine": "bergamot",
+      "approxSizeMB": 21.9,
+      "license": "MPL-2.0",
+      "sha256": "PIN_AT_INTEGRATION",
+      "source": "Mozilla Firefox Translations model registry"
+    },
+    {
+      "id": "en-ru",
+      "direction": "en->ru",
+      "engine": "bergamot",
+      "approxSizeMB": 35,
+      "license": "MPL-2.0",
+      "sha256": "PIN_AT_INTEGRATION",
+      "source": "Mozilla Firefox Translations model registry"
+    },
+    {
+      "id": "ru-en",
+      "direction": "ru->en",
+      "engine": "bergamot",
+      "approxSizeMB": 35,
+      "license": "MPL-2.0",
+      "sha256": "PIN_AT_INTEGRATION",
+      "source": "Mozilla Firefox Translations model registry"
+    }
+  ],
+  "pivot": [
+    {
+      "id": "fa-ru",
+      "via": "en"
+    },
+    {
+      "id": "ru-fa",
+      "via": "en"
+    }
+  ]
+}

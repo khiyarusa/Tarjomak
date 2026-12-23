@@ -1,0 +1,16 @@
+---
+name: error-ux
+description: Human error messages fa/en with fix actions, empty states
+---
+
+# error-ux
+
+Use this skill when working on: Human error messages fa/en with fix actions, empty states.
+
+## Rules
+- Read the relevant stage file and docs before changing code.
+- Keep changes inside stage scope; add tests for every behavior change.
+- Offline flavor must never gain INTERNET permission, analytics, or trackers.
+- User-visible text needs fa+en strings and RTL/LTR check.
+- A stage is done only with pushed commit + green CI + PROGRESS evidence.
+- Never claim quality/performance without measured evidence.
