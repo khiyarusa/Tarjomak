@@ -7,6 +7,7 @@ on:
       - "Cargo.toml"
       - "Cargo.lock"
       - "rust-toolchain.toml"
+      - "native/**"
       - ".github/workflows/build.yml"
   workflow_dispatch:
 
@@ -42,6 +43,20 @@ jobs:
           test -f "$LIB"
           ls -lh "$LIB"
           readelf -l "$LIB" | grep -E "LOAD|Align" | head -10 || true
+      - name: Verify pinned Bergamot build script and FFI smoke surface
+        run: |
+          test -f native/bergamot/bergamot.lock.json
+          bash -n native/bergamot/build-android.sh
+          python3 - <<'PY'
+          import json
+          lock=json.load(open('native/bergamot/bergamot.lock.json'))
+          assert len(lock['commit'])==40
+          assert lock['license']=='MPL-2.0'
+          assert 'arm64-v8a' in lock['abis']
+          print('bergamot lock OK:', lock['commit'])
+          PY
+          cargo test -p tarjomak-core -p tarjomak-ffi translate::tests
+          cargo test -p tarjomak-ffi bergamot_shim_smoke_translates
       - name: Build host library and generate UniFFI Kotlin bindings
         run: |
           cargo build --release -p tarjomak-ffi

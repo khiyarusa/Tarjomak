@@ -1,0 +1,9 @@
+{
+  "component": "browsermt/bergamot-translator",
+  "url": "https://github.com/browsermt/bergamot-translator.git",
+  "commit": "9271618ebbdc5d21ac4dc4df9e72beb7ce644774",
+  "license": "MPL-2.0",
+  "abis": ["arm64-v8a"],
+  "pageSizeAlignment": 16384,
+  "note": "Model files are never committed; fetch/build scripts populate ignored directories."
+}

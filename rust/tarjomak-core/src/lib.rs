@@ -7,6 +7,7 @@ pub mod grouping;
 pub mod normalize;
 pub mod ocr;
 pub mod placeholder;
+pub mod translate;
 
 /// Version of the Kotlin/Rust data contract.
 pub const CONTRACT_VERSION: u32 = 1;

@@ -2,6 +2,7 @@
 
 uniffi::setup_scaffolding!();
 
+use tarjomak_core::translate::{smoke_translate, BERGAMOT_PINNED_COMMIT};
 use tarjomak_core::{contract_is_compatible, core_version, CONTRACT_VERSION};
 
 /// Greets a user name from the native core (bootstrap smoke API).
@@ -49,9 +50,41 @@ mod tests {
     }
 
     #[test]
+    fn bergamot_shim_smoke_translates() {
+        assert_eq!(bergamot_pinned_commit().len(), 40);
+        assert_eq!(
+            bergamot_smoke_translate("Hello".to_owned(), "en".to_owned(), "fa".to_owned()),
+            Some("سلام".to_owned())
+        );
+        assert_eq!(
+            bergamot_smoke_translate("unknown".to_owned(), "en".to_owned(), "fa".to_owned()),
+            None
+        );
+    }
+
+    #[test]
     fn versions_are_exposed() {
         assert_eq!(native_contract_version(), CONTRACT_VERSION);
         assert!(native_contract_compatible(native_contract_version()));
         assert_ne!(native_core_version(), "");
     }
+}
+
+/// Returns the pinned upstream Bergamot commit used by native builds.
+#[uniffi::export]
+#[must_use]
+pub fn bergamot_pinned_commit() -> String {
+    BERGAMOT_PINNED_COMMIT.to_owned()
+}
+
+/// Smoke-translates a fixed phrase through the FFI shim (stage 11 contract check).
+#[uniffi::export]
+#[must_use]
+#[allow(clippy::needless_pass_by_value)] // UniFFI exported functions take owned values.
+pub fn bergamot_smoke_translate(
+    text: String,
+    source_lang: String,
+    target_lang: String,
+) -> Option<String> {
+    smoke_translate(&text, &source_lang, &target_lang)
 }
