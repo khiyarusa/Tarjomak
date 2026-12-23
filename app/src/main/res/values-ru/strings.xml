@@ -61,4 +61,21 @@
     <string name="settings_models">Модели и пакеты</string>
     <string name="settings_about_version">Версия 0.1.0 · прототипная сборка</string>
     <string name="settings_russian_hint">Русский интерфейс полный; распознавание и перевод для русского появятся на следующих этапах.</string>
+    <string name="share_target_label">Перевести с Tarjomak</string>
+    <string name="action_paste_clipboard">Вставить изображение или текст</string>
+    <string name="import_processing">Чтение изображения…</string>
+    <string name="import_ready_title">Изображение готово</string>
+    <string name="import_ready_detail">%1$d × %2$d пикс. · выборка %3$d×</string>
+    <string name="import_rotated_detail">Поворот применён: %1$d°</string>
+    <string name="import_text_ready_title">Текст готов</string>
+    <string name="import_text_ready_detail">Символов: %1$d</string>
+    <string name="import_clipboard_empty_title">Буфер обмена пуст</string>
+    <string name="import_clipboard_empty_body">Скопируйте изображение или текст и нажмите «Вставить» ещё раз.</string>
+    <string name="import_error_title">Не удалось прочитать изображение</string>
+    <string name="import_error_body">Изображение может быть повреждённым или нечитаемым. Попробуйте другое.</string>
+    <string name="import_too_large_title">Изображение слишком большое</string>
+    <string name="import_too_large_body">Размер превышает безопасный предел. Выберите меньшее изображение или обрежьте его.</string>
+    <string name="action_choose_another">Выбрать другое</string>
+    <string name="action_paste_again">Вставить снова</string>
+    <string name="import_preview_description">Предпросмотр импортированного изображения</string>
 </resources>

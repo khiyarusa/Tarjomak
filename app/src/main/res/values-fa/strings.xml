@@ -61,4 +61,21 @@
     <string name="settings_models">مدل‌ها و بسته‌ها</string>
     <string name="settings_about_version">نسخه ۰٫۱٫۰ · ساخت نمونه</string>
     <string name="settings_russian_hint">رابط روسی کامل است؛ دروازه‌های تشخیص متن و ترجمه روسی در مراحل بعد می‌آیند.</string>
+    <string name="share_target_label">ترجمه با ترجمک</string>
+    <string name="action_paste_clipboard">چسباندن عکس یا متن</string>
+    <string name="import_processing">در حال خواندن تصویر…</string>
+    <string name="import_ready_title">تصویر آماده است</string>
+    <string name="import_ready_detail">%1$d × %2$d پیکسل · نمونه %3$d×</string>
+    <string name="import_rotated_detail">چرخش اعمال شد: %1$d درجه</string>
+    <string name="import_text_ready_title">متن آماده است</string>
+    <string name="import_text_ready_detail">%1$d نویسه</string>
+    <string name="import_clipboard_empty_title">کلیپ‌بورد خالی است</string>
+    <string name="import_clipboard_empty_body">یک عکس یا متن کپی کن، بعد دوباره روی چسباندن بزن.</string>
+    <string name="import_error_title">خواندن این تصویر ممکن نشد</string>
+    <string name="import_error_body">ممکن است تصویر خراب یا ناخوانا باشد. عکس دیگری را امتحان کن.</string>
+    <string name="import_too_large_title">تصویر خیلی بزرگ است</string>
+    <string name="import_too_large_body">این تصویر از حد امن بزرگ‌تر است. عکس کوچک‌تر یا برش‌خورده انتخاب کن.</string>
+    <string name="action_choose_another">انتخاب عکس دیگر</string>
+    <string name="action_paste_again">چسباندن دوباره</string>
+    <string name="import_preview_description">پیش‌نمایش تصویر واردشده</string>
 </resources>

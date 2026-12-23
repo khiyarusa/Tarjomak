@@ -1,5 +1,10 @@
 package com.tarjomak.app.ui
 
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -7,6 +12,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -28,6 +34,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.ContentPaste
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.PhotoLibrary
@@ -39,6 +46,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -54,6 +62,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -63,17 +72,28 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.tarjomak.app.R
+import com.tarjomak.app.importer.ClipboardImporter
+import com.tarjomak.app.importer.DecodedImage
+import com.tarjomak.app.importer.ImportFailure
+import com.tarjomak.app.importer.ImportLoadResult
+import com.tarjomak.app.importer.ImageImporter
+import com.tarjomak.app.importer.ShareImport
 import com.tarjomak.app.ui.navigation.AppDestination
 import com.tarjomak.app.ui.theme.LocalReducedMotion
 import com.tarjomak.app.ui.theme.TarjomakTheme
 import com.tarjomak.app.ui.theme.motionDuration
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @Composable
 fun TarjomakApp(
@@ -84,6 +104,8 @@ fun TarjomakApp(
     onboardingDone: Boolean,
     onOnboardingDone: () -> Unit,
     onReplayOnboarding: () -> Unit,
+    externalImport: ShareImport? = null,
+    onExternalImportConsumed: () -> Unit = {},
 ) {
     ProvideLocalizedContent(language) {
         TarjomakTheme(
@@ -99,6 +121,8 @@ fun TarjomakApp(
                     reducedMotion = reducedMotion,
                     onReducedMotionChange = onReducedMotionChange,
                     onReplayOnboarding = onReplayOnboarding,
+                    externalImport = externalImport,
+                    onExternalImportConsumed = onExternalImportConsumed,
                 )
             }
         }
@@ -112,6 +136,8 @@ private fun MainShell(
     reducedMotion: Boolean,
     onReducedMotionChange: (Boolean) -> Unit,
     onReplayOnboarding: () -> Unit,
+    externalImport: ShareImport?,
+    onExternalImportConsumed: () -> Unit,
 ) {
     var destination by rememberSaveable { mutableStateOf(AppDestination.HOME) }
     val snackbarHostState = remember { SnackbarHostState() }
@@ -150,7 +176,11 @@ private fun MainShell(
                 },
             ) { target ->
                 when (target) {
-                    AppDestination.HOME -> HomeScreen(onAction = showPlaceholder)
+                    AppDestination.HOME -> HomeScreen(
+                        externalImport = externalImport,
+                        onExternalImportConsumed = onExternalImportConsumed,
+                        onAction = showPlaceholder,
+                    )
                     AppDestination.HISTORY -> PlaceholderScreen(
                         icon = Icons.Rounded.History,
                         title = stringResource(R.string.history_empty_title),
@@ -214,10 +244,94 @@ private fun TarjomakBottomBar(
     }
 }
 
+private sealed interface ImportUiState {
+    data object Idle : ImportUiState
+    data object Loading : ImportUiState
+    data class ImageReady(val image: DecodedImage) : ImportUiState
+    data class TextReady(val text: String) : ImportUiState
+    data class Error(@StringRes val titleRes: Int, @StringRes val bodyRes: Int) : ImportUiState
+}
+
+private enum class RetryAction { NONE, PICK, CLIPBOARD }
+
 @Composable
-private fun HomeScreen(onAction: () -> Unit) {
+private fun HomeScreen(
+    externalImport: ShareImport?,
+    onExternalImportConsumed: () -> Unit,
+    onAction: () -> Unit,
+) {
     val reduced = LocalReducedMotion.current
     val palette = MaterialTheme.colorScheme
+    val context = LocalContext.current
+    var importState by remember { mutableStateOf<ImportUiState>(ImportUiState.Idle) }
+    var pendingUri by remember { mutableStateOf<Uri?>(null) }
+    var retryAction by remember { mutableStateOf(RetryAction.NONE) }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) {
+            retryAction = RetryAction.PICK
+            pendingUri = uri
+        }
+    }
+    val launchPicker: () -> Unit = {
+        picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+    }
+    val pasteClipboard: () -> Unit = {
+        val payload = ClipboardImporter.read(context)
+        when {
+            payload?.uri != null -> {
+                retryAction = RetryAction.PICK
+                pendingUri = payload.uri
+            }
+            payload?.text != null -> {
+                retryAction = RetryAction.NONE
+                importState = ImportUiState.TextReady(payload.text)
+            }
+            else -> {
+                retryAction = RetryAction.CLIPBOARD
+                importState = ImportUiState.Error(
+                    R.string.import_clipboard_empty_title,
+                    R.string.import_clipboard_empty_body,
+                )
+            }
+        }
+    }
+
+    LaunchedEffect(externalImport) {
+        val incoming = externalImport ?: return@LaunchedEffect
+        when {
+            incoming.uri != null -> {
+                retryAction = RetryAction.PICK
+                pendingUri = incoming.uri
+            }
+            incoming.text != null -> {
+                retryAction = RetryAction.NONE
+                importState = ImportUiState.TextReady(incoming.text)
+            }
+        }
+        onExternalImportConsumed()
+    }
+
+    LaunchedEffect(pendingUri) {
+        val uri = pendingUri ?: return@LaunchedEffect
+        importState = ImportUiState.Loading
+        val result = withContext(Dispatchers.IO) { ImageImporter.load(context, uri) }
+        importState = when (result) {
+            is ImportLoadResult.Success -> {
+                retryAction = RetryAction.NONE
+                ImportUiState.ImageReady(result.image)
+            }
+            is ImportLoadResult.Failure -> {
+                retryAction = RetryAction.PICK
+                if (result.reason == ImportFailure.TOO_LARGE) {
+                    ImportUiState.Error(R.string.import_too_large_title, R.string.import_too_large_body)
+                } else {
+                    ImportUiState.Error(R.string.import_error_title, R.string.import_error_body)
+                }
+            }
+        }
+        pendingUri = null
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -308,7 +422,7 @@ private fun HomeScreen(onAction: () -> Unit) {
         }
 
         Button(
-            onClick = onAction,
+            onClick = launchPicker,
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 58.dp),
@@ -330,7 +444,7 @@ private fun HomeScreen(onAction: () -> Unit) {
                 modifier = Modifier.weight(1f),
                 icon = Icons.Rounded.PhotoLibrary,
                 label = stringResource(R.string.action_pick_image),
-                onClick = onAction,
+                onClick = launchPicker,
             )
             ActionCard(
                 modifier = Modifier.weight(1f),
@@ -339,6 +453,22 @@ private fun HomeScreen(onAction: () -> Unit) {
                 onClick = onAction,
             )
         }
+
+        TextButton(
+            onClick = pasteClipboard,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Icon(Icons.Rounded.ContentPaste, contentDescription = null)
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(R.string.action_paste_clipboard))
+        }
+
+        ImportStatusCard(
+            state = importState,
+            retryAction = retryAction,
+            onChooseAnother = launchPicker,
+            onPasteAgain = pasteClipboard,
+        )
 
         Card(
             shape = RoundedCornerShape(24.dp),
@@ -385,6 +515,137 @@ private fun HomeScreen(onAction: () -> Unit) {
         if (reduced) {
             // Static header path already avoids ambient motion; no extra work.
             Spacer(Modifier.height(0.dp))
+        }
+    }
+}
+
+@Composable
+private fun ImportStatusCard(
+    state: ImportUiState,
+    retryAction: RetryAction,
+    onChooseAnother: () -> Unit,
+    onPasteAgain: () -> Unit,
+) {
+    val palette = MaterialTheme.colorScheme
+    when (state) {
+        ImportUiState.Idle -> Unit
+        ImportUiState.Loading -> Card(
+            shape = RoundedCornerShape(22.dp),
+            colors = CardDefaults.cardColors(containerColor = palette.surfaceVariant),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.5.dp)
+                Text(
+                    text = stringResource(R.string.import_processing),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = palette.onSurfaceVariant,
+                )
+            }
+        }
+        is ImportUiState.ImageReady -> Card(
+            shape = RoundedCornerShape(24.dp),
+            colors = CardDefaults.cardColors(containerColor = palette.surface),
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.import_ready_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = palette.onSurface,
+                )
+                Image(
+                    bitmap = state.image.bitmap.asImageBitmap(),
+                    contentDescription = stringResource(R.string.import_preview_description),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 220.dp)
+                        .clip(RoundedCornerShape(16.dp)),
+                    contentScale = ContentScale.Fit,
+                )
+                Text(
+                    text = stringResource(
+                        R.string.import_ready_detail,
+                        state.image.bitmap.width,
+                        state.image.bitmap.height,
+                        state.image.sampleSize,
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = palette.onSurfaceVariant,
+                )
+                if (state.image.rotationDegrees != 0) {
+                    Text(
+                        text = stringResource(R.string.import_rotated_detail, state.image.rotationDegrees),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = palette.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+        is ImportUiState.TextReady -> Card(
+            shape = RoundedCornerShape(24.dp),
+            colors = CardDefaults.cardColors(containerColor = palette.surface),
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.import_text_ready_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = palette.onSurface,
+                )
+                Text(
+                    text = stringResource(R.string.import_text_ready_detail, state.text.length),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = palette.onSurfaceVariant,
+                )
+                Text(
+                    text = state.text.take(240),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = palette.onSurface,
+                    maxLines = 4,
+                )
+            }
+        }
+        is ImportUiState.Error -> Card(
+            shape = RoundedCornerShape(24.dp),
+            colors = CardDefaults.cardColors(containerColor = palette.errorContainer),
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(
+                    text = stringResource(state.titleRes),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = palette.onErrorContainer,
+                )
+                Text(
+                    text = stringResource(state.bodyRes),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = palette.onErrorContainer,
+                )
+                if (retryAction != RetryAction.NONE) {
+                    OutlinedButton(
+                        onClick = {
+                            if (retryAction == RetryAction.PICK) onChooseAnother() else onPasteAgain()
+                        },
+                    ) {
+                        Text(
+                            stringResource(
+                                if (retryAction == RetryAction.PICK) R.string.action_choose_another
+                                else R.string.action_paste_again,
+                            ),
+                        )
+                    }
+                }
+            }
         }
     }
 }

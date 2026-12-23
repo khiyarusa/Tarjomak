@@ -61,4 +61,21 @@
     <string name="settings_models">Models and packs</string>
     <string name="settings_about_version">Version 0.1.0 · prototype build</string>
     <string name="settings_russian_hint">Russian interface is complete; Russian OCR/translation gates arrive in later stages.</string>
+    <string name="share_target_label">Translate with Tarjomak</string>
+    <string name="action_paste_clipboard">Paste image or text</string>
+    <string name="import_processing">Reading image…</string>
+    <string name="import_ready_title">Image ready</string>
+    <string name="import_ready_detail">%1$d × %2$d px · sample %3$d×</string>
+    <string name="import_rotated_detail">Rotation applied: %1$d°</string>
+    <string name="import_text_ready_title">Text ready</string>
+    <string name="import_text_ready_detail">%1$d characters</string>
+    <string name="import_clipboard_empty_title">Clipboard is empty</string>
+    <string name="import_clipboard_empty_body">Copy an image or text, then tap Paste again.</string>
+    <string name="import_error_title">Could not read this image</string>
+    <string name="import_error_body">The image may be damaged or unreadable. Try another image.</string>
+    <string name="import_too_large_title">Image is too large</string>
+    <string name="import_too_large_body">This image is larger than the safe limit. Choose a smaller image or crop.</string>
+    <string name="action_choose_another">Choose another</string>
+    <string name="action_paste_again">Paste again</string>
+    <string name="import_preview_description">Imported image preview</string>
 </resources>
