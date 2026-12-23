@@ -79,15 +79,47 @@
   "ocrEngines": [
     {
       "id": "mlkit-bundled",
-      "status": "default"
+      "status": "default",
+      "scripts": [
+        "latin"
+      ],
+      "license": "ML Kit terms",
+      "networkPermissionRemoved": true
     },
     {
       "id": "pp-ocr-onnx",
-      "status": "stage-46"
+      "status": "spike-pending-gate",
+      "scripts": [
+        "arabic",
+        "cyrillic"
+      ],
+      "runtimeLicense": "MIT (onnxruntime-android)",
+      "modelLicense": "verify-at-integration",
+      "evidence": "docs/ocr-persian-spike.md"
     },
     {
       "id": "tesseract",
-      "status": "fallback"
+      "status": "fallback-eval",
+      "scripts": [
+        "arabic",
+        "cyrillic"
+      ],
+      "license": "Apache-2.0",
+      "evidence": "docs/ocr-persian-spike.md"
+    }
+  ],
+  "decisionGates": [
+    {
+      "id": "fa-image-ocr",
+      "status": "blocked",
+      "reason": "stage-07 measured gate not passed; text/clipboard import only",
+      "evidence": "docs/ocr-persian-spike.md"
+    },
+    {
+      "id": "ru-image-ocr",
+      "status": "planned",
+      "reason": "stage 48 Cyrillic OCR pack",
+      "evidence": "docs/ocr-persian-spike.md"
     }
   ]
 }
