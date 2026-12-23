@@ -125,4 +125,20 @@
     <string name="result_cancel">لغو</string>
     <string name="result_undo">واگرد</string>
     <string name="result_edit_failed">ترجمه دوباره این بلوک ممکن نشد</string>
+    <string name="glossary_add">افزودن واژه</string>
+    <string name="glossary_edit">ویرایش واژه</string>
+    <string name="glossary_source">واژه مبدأ</string>
+    <string name="glossary_target">ترجمه ترجیحی</string>
+    <string name="glossary_case_sensitive">حساس به بزرگی و کوچکی حرف</string>
+    <string name="glossary_save">ذخیره</string>
+    <string name="glossary_cancel">لغو</string>
+    <string name="glossary_delete">حذف</string>
+    <string name="glossary_import">ورود JSON</string>
+    <string name="glossary_export">خروجی JSON</string>
+    <string name="glossary_conflict">ترجمه دیگری برای این واژه از قبل وجود دارد</string>
+    <string name="glossary_invalid">واژه مبدأ و ترجمه ترجیحی لازم است</string>
+    <string name="glossary_import_ok">%1$d واژه وارد شد</string>
+    <string name="glossary_import_failed">ورود فایل واژه‌نامه ممکن نشد</string>
+    <string name="glossary_export_ok">واژه‌نامه خروجی گرفته شد</string>
+    <string name="glossary_export_failed">خروجی گرفتن از فایل واژه‌نامه ممکن نشد</string>
 </resources>

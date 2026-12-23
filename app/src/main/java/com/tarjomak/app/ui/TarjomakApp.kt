@@ -83,6 +83,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.tarjomak.app.R
+import com.tarjomak.app.data.GlossaryStore
 import com.tarjomak.app.importer.ClipboardImporter
 import com.tarjomak.app.importer.DecodedImage
 import com.tarjomak.app.importer.ImportFailure
@@ -95,6 +96,7 @@ import com.tarjomak.app.ocr.OcrOutcome
 import com.tarjomak.app.ocr.OcrResult
 import com.tarjomak.app.translate.EnFaTranslator
 import com.tarjomak.app.translate.FaEnTranslator
+import com.tarjomak.app.translate.GlossaryHookTerm
 import com.tarjomak.app.translate.PipelineEvent
 import com.tarjomak.app.translate.PipelineInput
 import com.tarjomak.app.translate.PipelineSegment
@@ -220,11 +222,7 @@ private fun MainShell(
                         title = stringResource(R.string.history_empty_title),
                         body = stringResource(R.string.history_empty_body),
                     )
-                    AppDestination.GLOSSARY -> PlaceholderScreen(
-                        icon = Icons.Rounded.Star,
-                        title = stringResource(R.string.glossary_empty_title),
-                        body = stringResource(R.string.glossary_empty_body),
-                    )
+                    AppDestination.GLOSSARY -> GlossaryScreen()
                     AppDestination.SETTINGS -> SettingsScreen(
                         language = language,
                         onLanguageChange = onLanguageChange,
@@ -315,6 +313,12 @@ private fun HomeScreen(
     var resultData by remember { mutableStateOf<ResultData?>(null) }
     var translationProgress by remember { mutableStateOf<Pair<Int, Int>?>(null) }
     val ocrEngine = remember { MlKitLatinEngine() }
+    val directionKey = "${direction.sourceLang}->${direction.targetLang}"
+    val glossaryTerms = remember(directionKey, context) {
+        GlossaryStore(context).all()
+            .filter { it.direction.isBlank() || it.direction == "any" || it.direction == directionKey }
+            .map { GlossaryHookTerm(it.source, it.target, it.caseSensitive) }
+    }
     DisposableEffect(ocrEngine) {
         onDispose { ocrEngine.close() }
     }
@@ -397,6 +401,7 @@ private fun HomeScreen(
                                 imageHash = uri.toString(),
                                 ocrVersion = outcome.result.engineVersion,
                                 modelVersion = direction.packId ?: "demo",
+                                glossary = glossaryTerms,
                             )
                             translationProgress = 0 to blocks.size
                             val translatedById = mutableMapOf<String, TranslatedSegment>()

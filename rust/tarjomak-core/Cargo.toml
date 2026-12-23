@@ -10,6 +10,7 @@ description = "Deterministic offline core logic for Tarjomak"
 workspace = true
 
 [dependencies]
+aho-corasick = "1.1"
 regex = "1.11"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

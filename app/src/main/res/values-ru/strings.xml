@@ -125,4 +125,20 @@
     <string name="result_cancel">Отмена</string>
     <string name="result_undo">Отменить</string>
     <string name="result_edit_failed">Не удалось перевести этот блок</string>
+    <string name="glossary_add">Добавить термин</string>
+    <string name="glossary_edit">Изменить термин</string>
+    <string name="glossary_source">Исходный термин</string>
+    <string name="glossary_target">Предпочтительный перевод</string>
+    <string name="glossary_case_sensitive">Учитывать регистр</string>
+    <string name="glossary_save">Сохранить</string>
+    <string name="glossary_cancel">Отмена</string>
+    <string name="glossary_delete">Удалить</string>
+    <string name="glossary_import">Импорт JSON</string>
+    <string name="glossary_export">Экспорт JSON</string>
+    <string name="glossary_conflict">Для этого термина уже есть другой перевод</string>
+    <string name="glossary_invalid">Нужны исходный термин и предпочтительный перевод</string>
+    <string name="glossary_import_ok">Импортировано терминов: %1$d</string>
+    <string name="glossary_import_failed">Не удалось импортировать файл глоссария</string>
+    <string name="glossary_export_ok">Глоссарий экспортирован</string>
+    <string name="glossary_export_failed">Не удалось экспортировать файл глоссария</string>
 </resources>

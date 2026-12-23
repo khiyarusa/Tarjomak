@@ -125,4 +125,20 @@
     <string name="result_cancel">Cancel</string>
     <string name="result_undo">Undo</string>
     <string name="result_edit_failed">Could not retranslate this block</string>
+    <string name="glossary_add">Add term</string>
+    <string name="glossary_edit">Edit term</string>
+    <string name="glossary_source">Source term</string>
+    <string name="glossary_target">Preferred translation</string>
+    <string name="glossary_case_sensitive">Case sensitive</string>
+    <string name="glossary_save">Save</string>
+    <string name="glossary_cancel">Cancel</string>
+    <string name="glossary_delete">Delete</string>
+    <string name="glossary_import">Import JSON</string>
+    <string name="glossary_export">Export JSON</string>
+    <string name="glossary_conflict">A different translation already exists for this term</string>
+    <string name="glossary_invalid">Source and preferred translation are required</string>
+    <string name="glossary_import_ok">Imported %1$d terms</string>
+    <string name="glossary_import_failed">Could not import the glossary file</string>
+    <string name="glossary_export_ok">Glossary exported</string>
+    <string name="glossary_export_failed">Could not export the glossary file</string>
 </resources>
