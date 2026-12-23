@@ -1,4 +1,47 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">ترجمک</string>
+    <string name="tagline">مترجم آفلاین و خصوصی اسکرین‌شات</string>
+    <string name="nav_home">خانه</string>
+    <string name="nav_history">تاریخچه</string>
+    <string name="nav_glossary">واژه‌نامه</string>
+    <string name="nav_settings">تنظیمات</string>
+    <string name="home_title">هر اسکرین‌شات را روی گوشی خودت ترجمه کن</string>
+    <string name="home_subtitle">آفلاین و خصوصی، بدون حساب و بدون مجوز اینترنت.</string>
+    <string name="action_translate_screenshot">ترجمه اسکرین‌شات</string>
+    <string name="action_pick_image">انتخاب عکس</string>
+    <string name="action_translate_text">ترجمه متن</string>
+    <string name="onboarding_title_offline">اسکرین‌شات‌هایت پیش خودت می‌مانند</string>
+    <string name="onboarding_body_offline">تشخیص متن و ترجمه روی همین گوشی انجام می‌شود. نسخه آفلاین مجوز اینترنت و ردیاب ندارد.</string>
+    <string name="onboarding_title_suggestion">بعد از اسکرین‌شات، فقط یک لمس</string>
+    <string name="onboarding_body_suggestion">اگر بخواهی، ترجمک اسکرین‌شات‌های تازه را می‌بیند و پیشنهاد ترجمه می‌دهد. کنترل کامل دست توست و هر زمان می‌توانی متوقفش کنی.</string>
+    <string name="onboarding_title_sample">در دو دقیقه امتحان کن</string>
+    <string name="onboarding_body_sample">یک اسکرین‌شات نمونه وارد کن، کارت‌های فارسی را روی متن اصلی ببین و قبل و بعد را مقایسه کن.</string>
+    <string name="onboarding_skip">رد شدن</string>
+    <string name="onboarding_next">بعدی</string>
+    <string name="onboarding_start">شروع</string>
+    <string name="settings_title">تنظیمات</string>
+    <string name="settings_language">زبان</string>
+    <string name="settings_language_fa">فارسی</string>
+    <string name="settings_language_ru">روسی</string>
+    <string name="settings_language_en">انگلیسی</string>
+    <string name="settings_motion">حرکت و انیمیشن</string>
+    <string name="settings_reduced_motion">کاهش انیمیشن</string>
+    <string name="settings_about">درباره</string>
+    <string name="settings_privacy">حریم خصوصی</string>
+    <string name="direction_en_fa">انگلیسی به فارسی</string>
+    <string name="direction_fa_en">فارسی به انگلیسی</string>
+    <string name="direction_en_ru">انگلیسی به روسی</string>
+    <string name="direction_ru_en">روسی به انگلیسی</string>
+    <string name="direction_fa_ru">فارسی به روسی (دومرحله‌ای)</string>
+    <string name="direction_ru_fa">روسی به فارسی (دومرحله‌ای)</string>
+    <string name="pack_status_ready">بسته آفلاین آماده است</string>
+    <string name="pack_status_missing">بسته آفلاین موجود نیست</string>
+    <string name="screen_placeholder">این صفحه در حال آماده‌سازی است.</string>
+    <string name="error_generic_title">مشکلی پیش آمد</string>
+    <string name="error_generic_body">دوباره امتحان کن. اگر مشکل ادامه داشت، تنظیمات را بررسی کن یا بسته آفلاین را وارد کن.</string>
+    <string name="action_retry">تلاش دوباره</string>
+    <string name="action_import_pack">ورود بسته</string>
+    <string name="action_open_settings">باز کردن تنظیمات</string>
+    <string name="quality_note">ترجمه آفلاین برای متن‌های روزمره خوب است؛ برای متن مهم، متن اصلی را هم چک کن.</string>
 </resources>

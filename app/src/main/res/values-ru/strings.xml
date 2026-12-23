@@ -1,4 +1,47 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Tarjomak</string>
+    <string name="tagline">Приватный офлайн-перевод скриншотов</string>
+    <string name="nav_home">Главная</string>
+    <string name="nav_history">История</string>
+    <string name="nav_glossary">Глоссарий</string>
+    <string name="nav_settings">Настройки</string>
+    <string name="home_title">Переводите любой скриншот прямо на телефоне</string>
+    <string name="home_subtitle">Офлайн и приватно: без аккаунта и без разрешения на интернет.</string>
+    <string name="action_translate_screenshot">Перевести скриншот</string>
+    <string name="action_pick_image">Выбрать изображение</string>
+    <string name="action_translate_text">Перевести текст</string>
+    <string name="onboarding_title_offline">Ваши скриншоты остаются у вас</string>
+    <string name="onboarding_body_offline">Распознавание и перевод идут на этом телефоне. В офлайн-сборке нет разрешения на интернет и трекеров.</string>
+    <string name="onboarding_title_suggestion">Одно нажатие после скриншота</string>
+    <string name="onboarding_body_suggestion">По желанию Tarjomak замечает новые скриншоты и предлагает перевод. Вы всё контролируете и можете поставить уведомления на паузу.</string>
+    <string name="onboarding_title_sample">Попробуйте за две минуты</string>
+    <string name="onboarding_body_sample">Импортируйте пример скриншота, посмотрите персидские карточки поверх исходного текста и сравните до и после.</string>
+    <string name="onboarding_skip">Пропустить</string>
+    <string name="onboarding_next">Далее</string>
+    <string name="onboarding_start">Начать</string>
+    <string name="settings_title">Настройки</string>
+    <string name="settings_language">Язык</string>
+    <string name="settings_language_fa">Персидский</string>
+    <string name="settings_language_ru">Русский</string>
+    <string name="settings_language_en">Английский</string>
+    <string name="settings_motion">Движение</string>
+    <string name="settings_reduced_motion">Уменьшить движение</string>
+    <string name="settings_about">О программе</string>
+    <string name="settings_privacy">Конфиденциальность</string>
+    <string name="direction_en_fa">Английский → персидский</string>
+    <string name="direction_fa_en">Персидский → английский</string>
+    <string name="direction_en_ru">Английский → русский</string>
+    <string name="direction_ru_en">Русский → английский</string>
+    <string name="direction_fa_ru">Персидский → русский (в два шага)</string>
+    <string name="direction_ru_fa">Русский → персидский (в два шага)</string>
+    <string name="pack_status_ready">Офлайн-пакет готов</string>
+    <string name="pack_status_missing">Офлайн-пакет отсутствует</string>
+    <string name="screen_placeholder">Этот экран пока готовится.</string>
+    <string name="error_generic_title">Что-то пошло не так</string>
+    <string name="error_generic_body">Попробуйте ещё раз. Если проблема осталась, проверьте настройки или импортируйте офлайн-пакет.</string>
+    <string name="action_retry">Повторить</string>
+    <string name="action_import_pack">Импортировать пакет</string>
+    <string name="action_open_settings">Открыть настройки</string>
+    <string name="quality_note">Офлайн-перевод хорош для повседневных текстов. Для важных текстов держите под рукой оригинал.</string>
 </resources>
