@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Audit Android manifests and Gradle dependencies for the offline privacy promise."""
 import pathlib
-import re
 import sys
+import xml.etree.ElementTree as ET
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+ANDROID_NS = "{http://schemas.android.com/apk/res/android}"
+TOOLS_NS = "{http://schemas.android.com/tools}"
 FORBIDDEN_PERMISSIONS = {
     "android.permission.INTERNET",
     "android.permission.ACCESS_NETWORK_STATE",
@@ -28,12 +30,16 @@ if not manifest_files:
 
 errors = []
 for manifest in manifest_files:
-    text = manifest.read_text(encoding="utf-8")
-    # The offline distribution flavor is the default primary artifact and must
-    # never declare network or advertising permissions.
-    for permission in sorted(FORBIDDEN_PERMISSIONS):
-        if re.search(rf'android:name\s*=\s*["\']{re.escape(permission)}["\']', text):
-            errors.append(f"{manifest.relative_to(ROOT)} declares {permission}")
+    try:
+        tree = ET.parse(manifest)
+    except ET.ParseError as exc:
+        errors.append(f"{manifest.relative_to(ROOT)}: XML parse error: {exc}")
+        continue
+    for node in tree.getroot().iter("uses-permission"):
+        name = node.get(f"{ANDROID_NS}name", "")
+        remove = node.get(f"{TOOLS_NS}node") == "remove"
+        if name in FORBIDDEN_PERMISSIONS and not remove:
+            errors.append(f"{manifest.relative_to(ROOT)} declares {name}")
 
 gradle_files = [ROOT / "app/build.gradle.kts", ROOT / "gradle/libs.versions.toml"]
 for gradle_file in gradle_files:
