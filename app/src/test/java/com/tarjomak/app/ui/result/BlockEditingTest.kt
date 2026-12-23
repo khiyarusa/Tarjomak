@@ -72,7 +72,7 @@ class BlockEditingTest {
         history.push(blocks.drop(1))
         assertEquals(2, history.depth())
         val restored = history.undo(blocks.drop(1))
-        assertEquals(blocks.take(1), restored)
+        assertEquals(blocks.drop(1), restored)
         val first = history.undo(blocks.take(1))
         assertEquals(blocks.take(1), first)
         assertEquals(null, history.undo(blocks))
