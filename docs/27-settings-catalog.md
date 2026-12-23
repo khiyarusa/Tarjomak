@@ -11,4 +11,4 @@ Pack list per direction (version/size/state), import pack file, repair, delete, 
 ## Appearance & motion
 Theme (system/light/dark/high-contrast), reduced motion, haptics, bubble position/size.
 ## About
-Version, licenses/notices, privacy policy fa/ru/en, creator corner: Amin — Telegram @mozrd · Rubika @angosht0.
+Version, licenses/notices, privacy policy fa/ru/en, at the very end of About, a discreet small creator line only: “Amin · Telegram @mozrd” (Persian UI: “اَمین · تلگرام @mozrd”); no other creator/contact details and no prominent branding.

@@ -17,10 +17,12 @@ Documentation and staged build plan. Implementation proceeds stage by stage (`do
 ## Docs
 Start with `docs/00-product-vision.md`, then `docs/01-requirements.md` and `AGENTS.md`.
 
-## Creator
-Amin — Telegram @mozrd · Rubika @angosht0
 
 Languages: Persian (primary, RTL), Russian, English — UI and translation directions en↔fa, en↔ru, fa↔ru (two-step via English, labeled).
 
 ## Deepened plan
 All languages via registry: bundled offline, downloadable, large-model quality, optional online BYOK. Docs 40–52; stages 00–69.
+
+---
+
+<sub>Creator: Amin · Telegram @mozrd</sub>

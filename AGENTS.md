@@ -32,3 +32,4 @@ You are the building agent. Muse supervises and writes docs; you implement.
 ## Deepening additions (2026-12-24)
 - All languages via docs/41; quality via docs/42; online BYOK via docs/43.
 - Stages 00–69, skills 28. Re-verify research claims officially at integration.
+- Creator corner is discreet: only at the very end of About, small text: Amin · Telegram @mozrd. Nothing else.
