@@ -4,7 +4,7 @@
 - [x] Product, requirements, architecture, OCR, translation, screenshot-detection, UI, privacy, performance, testing, release docs
 - [x] Stages 00–39 (small stages)
 - [x] 15 agent skills in `.opencode/skills/`
-- [ ] Implementation stages 00–39 (agent not started yet)
+- [ ] Implementation stages 00–69 (in progress; evidence below)
 
 ## Evidence log
 | Date | Item | Commit | CI | Notes |
@@ -14,3 +14,10 @@
 - Owner additions documented: fa primary + ru/en, animations everywhere, modern menu, GitHub Actions heavy work, optimization, edge cases, lessons from past projects. Skills now 20.
 
 - Deepening 2026-12-24: docs 40–52, stages 00–69, skills 28, all-languages routing, offline quality, online BYOK, OCR ensemble, packs, prerequisites, evaluation.
+
+## Implementation stages (00–69)
+A stage is done only with pushed implementation commit + green CI + evidence here.
+
+| Stage | Scope | Commit | CI | Evidence / tests |
+|---|---|---|---|---|
+| 00 | Repo, CI and docs skeleton | ec0674a | run 51443726403 success | docs check OK; manifest audit OK; Rust fmt/clippy/test OK (2 tests); Android lint+unit+assembleOfflineDebug OK; APK artifact uploaded |
