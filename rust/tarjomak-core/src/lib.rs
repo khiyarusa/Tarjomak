@@ -7,6 +7,7 @@ pub mod grouping;
 pub mod normalize;
 pub mod ocr;
 pub mod pack;
+pub mod pipeline;
 pub mod placeholder;
 pub mod translate;
 
