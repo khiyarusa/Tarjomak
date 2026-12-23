@@ -25,7 +25,15 @@
       "approxSizeMB": 21.9,
       "license": "MPL-2.0",
       "sha256": "PIN_AT_INTEGRATION",
-      "source": "Mozilla Firefox Translations model registry"
+      "source": "Mozilla Firefox Translations model registry",
+      "status": "import-or-bundled-ready",
+      "requiredFiles": [
+        "model.bin",
+        "lex.bin",
+        "vocab.spm",
+        "LICENSE",
+        "NOTICE"
+      ]
     },
     {
       "id": "en-ru",

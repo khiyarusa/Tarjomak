@@ -97,4 +97,9 @@
     <string name="pack_import_io">Не удалось открыть файл пакета.</string>
     <string name="pack_importing">Проверка пакета…</string>
     <string name="pack_rollback">Откатить</string>
+    <string name="direction_switch_hint">Нажмите, чтобы сменить направление</string>
+    <string name="direction_fa_en_short">FA → EN</string>
+    <string name="direction_en_fa_short">EN → FA</string>
+    <string name="direction_pack_ready">Пакет готов</string>
+    <string name="direction_pack_missing">Пакет не установлен</string>
 </resources>

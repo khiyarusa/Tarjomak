@@ -1,6 +1,7 @@
 package com.tarjomak.app.data
 
 import android.content.Context
+import com.tarjomak.app.translate.TranslationDirection
 import com.tarjomak.app.ui.AppLanguage
 import java.util.Locale
 
@@ -24,6 +25,12 @@ class SettingsStore(context: Context) {
         get() = prefs.getBoolean(KEY_ONBOARDING_DONE, false)
         set(value) = prefs.edit().putBoolean(KEY_ONBOARDING_DONE, value).apply()
 
+    var direction: TranslationDirection
+        get() = prefs.getString(KEY_DIRECTION, null)
+            ?.let { saved -> TranslationDirection.entries.firstOrNull { it.name == saved } }
+            ?: TranslationDirection.EN_FA
+        set(value) = prefs.edit().putString(KEY_DIRECTION, value.name).apply()
+
     fun initialLanguage(): AppLanguage {
         val saved = prefs.getString(KEY_LANGUAGE, null)
         if (saved != null) {
@@ -37,5 +44,6 @@ class SettingsStore(context: Context) {
         const val KEY_LANGUAGE = "ui_language"
         const val KEY_REDUCED_MOTION = "reduced_motion"
         const val KEY_ONBOARDING_DONE = "onboarding_done"
+        const val KEY_DIRECTION = "translation_direction"
     }
 }

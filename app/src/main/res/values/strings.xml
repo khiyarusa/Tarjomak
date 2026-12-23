@@ -97,4 +97,9 @@
     <string name="pack_import_io">Could not open the pack file.</string>
     <string name="pack_importing">Verifying pack…</string>
     <string name="pack_rollback">Roll back</string>
+    <string name="direction_switch_hint">Tap to switch direction</string>
+    <string name="direction_fa_en_short">FA → EN</string>
+    <string name="direction_en_fa_short">EN → FA</string>
+    <string name="direction_pack_ready">Pack ready</string>
+    <string name="direction_pack_missing">Pack not installed</string>
 </resources>

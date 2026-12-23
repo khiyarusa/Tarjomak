@@ -97,4 +97,9 @@
     <string name="pack_import_io">باز کردن فایل بسته ممکن نشد.</string>
     <string name="pack_importing">در حال تأیید بسته…</string>
     <string name="pack_rollback">بازگردانی نسخه قبل</string>
+    <string name="direction_switch_hint">برای تغییر جهت لمس کن</string>
+    <string name="direction_fa_en_short">فارسی → انگلیسی</string>
+    <string name="direction_en_fa_short">انگلیسی → فارسی</string>
+    <string name="direction_pack_ready">بسته آماده است</string>
+    <string name="direction_pack_missing">بسته نصب نشده</string>
 </resources>

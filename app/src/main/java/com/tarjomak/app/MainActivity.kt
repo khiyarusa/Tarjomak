@@ -24,6 +24,7 @@ class MainActivity : ComponentActivity() {
             var language by remember { mutableStateOf(store.initialLanguage()) }
             var reducedMotion by remember { mutableStateOf(store.reducedMotion) }
             var onboardingDone by remember { mutableStateOf(store.onboardingDone) }
+            var direction by remember { mutableStateOf(store.direction) }
             TarjomakApp(
                 language = language,
                 onLanguageChange = {
@@ -43,6 +44,11 @@ class MainActivity : ComponentActivity() {
                 onReplayOnboarding = {
                     onboardingDone = false
                     store.onboardingDone = false
+                },
+                direction = direction,
+                onDirectionChange = {
+                    direction = it
+                    store.direction = it
                 },
                 externalImport = pendingShare,
                 onExternalImportConsumed = { pendingShare = null },

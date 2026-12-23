@@ -21,7 +21,14 @@ data class QualityReport(
 
 /** Quality regression harness v1 (signals only; human adequacy remains the gate). */
 object TranslationQualityHarness {
-    fun evaluate(translator: Translator, cases: List<QualityCase>): QualityReport {
+    fun evaluate(translator: Translator, cases: List<QualityCase>): QualityReport =
+        evaluateStringCases(translator, TranslationDirection.EN_FA, cases)
+
+    fun evaluateStringCases(
+        translator: Translator,
+        direction: TranslationDirection,
+        cases: List<QualityCase>,
+    ): QualityReport {
         if (cases.isEmpty()) {
             return QualityReport(0, 0.0, 0.0, 0.0, 0.0, 0.0)
         }
@@ -32,14 +39,14 @@ object TranslationQualityHarness {
         var tokenTotal = 0
         var tokenKept = 0
         for (case in cases) {
-            val outcome = translator.translate(case.input, TranslationDirection.EN_FA)
+            val outcome = translator.translate(case.input, direction)
             val output = when (outcome) {
                 is TranslationOutcome.Success -> outcome.translatedText
                 is TranslationOutcome.Failure -> ""
             }
             if (output.isNotBlank()) nonEmpty += 1
             if (output.trim() == case.reference.trim()) exact += 1
-            scriptSum += persianScriptRatio(output)
+            if (direction.targetLang == "fa") scriptSum += persianScriptRatio(output) else scriptSum += 1.0
             f1Sum += charF1(output, case.reference)
             for (token in case.requiredTokens) {
                 tokenTotal += 1

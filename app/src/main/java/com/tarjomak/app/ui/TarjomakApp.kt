@@ -92,6 +92,7 @@ import com.tarjomak.app.ocr.MlKitLatinEngine
 import com.tarjomak.app.ocr.OcrImageInput
 import com.tarjomak.app.ocr.OcrOutcome
 import com.tarjomak.app.ocr.OcrResult
+import com.tarjomak.app.translate.TranslationDirection
 import com.tarjomak.app.ui.navigation.AppDestination
 import com.tarjomak.app.ui.theme.LocalReducedMotion
 import com.tarjomak.app.ui.theme.TarjomakTheme
@@ -109,6 +110,8 @@ fun TarjomakApp(
     onboardingDone: Boolean,
     onOnboardingDone: () -> Unit,
     onReplayOnboarding: () -> Unit,
+    direction: TranslationDirection = TranslationDirection.EN_FA,
+    onDirectionChange: (TranslationDirection) -> Unit = {},
     externalImport: ShareImport? = null,
     onExternalImportConsumed: () -> Unit = {},
 ) {
@@ -126,6 +129,8 @@ fun TarjomakApp(
                     reducedMotion = reducedMotion,
                     onReducedMotionChange = onReducedMotionChange,
                     onReplayOnboarding = onReplayOnboarding,
+                    direction = direction,
+                    onDirectionChange = onDirectionChange,
                     externalImport = externalImport,
                     onExternalImportConsumed = onExternalImportConsumed,
                 )
@@ -141,6 +146,8 @@ private fun MainShell(
     reducedMotion: Boolean,
     onReducedMotionChange: (Boolean) -> Unit,
     onReplayOnboarding: () -> Unit,
+    direction: TranslationDirection,
+    onDirectionChange: (TranslationDirection) -> Unit,
     externalImport: ShareImport?,
     onExternalImportConsumed: () -> Unit,
 ) {
@@ -182,6 +189,8 @@ private fun MainShell(
             ) { target ->
                 when (target) {
                     AppDestination.HOME -> HomeScreen(
+                        direction = direction,
+                        onDirectionChange = onDirectionChange,
                         externalImport = externalImport,
                         onExternalImportConsumed = onExternalImportConsumed,
                         onAction = showPlaceholder,
@@ -269,6 +278,8 @@ private sealed interface OcrUiState {
 
 @Composable
 private fun HomeScreen(
+    direction: TranslationDirection,
+    onDirectionChange: (TranslationDirection) -> Unit,
     externalImport: ShareImport?,
     onExternalImportConsumed: () -> Unit,
     onAction: () -> Unit,
@@ -427,10 +438,26 @@ private fun HomeScreen(
             Surface(
                 shape = RoundedCornerShape(50),
                 color = palette.secondaryContainer,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier
+                    .weight(1f)
+                    .clickable {
+                        onDirectionChange(
+                            if (direction == TranslationDirection.EN_FA) {
+                                TranslationDirection.FA_EN
+                            } else {
+                                TranslationDirection.EN_FA
+                            },
+                        )
+                    },
             ) {
                 Text(
-                    text = stringResource(R.string.direction_en_fa),
+                    text = stringResource(
+                        if (direction == TranslationDirection.FA_EN) {
+                            R.string.direction_fa_en
+                        } else {
+                            R.string.direction_en_fa
+                        },
+                    ),
                     modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
                     style = MaterialTheme.typography.labelLarge,
                     color = palette.onSecondaryContainer,

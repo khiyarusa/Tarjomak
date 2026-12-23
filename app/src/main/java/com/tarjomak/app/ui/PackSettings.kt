@@ -58,10 +58,12 @@ fun PackSettingsSection() {
     val scope = rememberCoroutineScope()
 
     LaunchedEffect(manager) {
-        val result = withContext(Dispatchers.IO) { BundledPackInstaller.installBundledIfPresent(context, manager) }
-        if (result is PackInstallResult.Success) {
-            installed = manager.listInstalled()
+        val changed = withContext(Dispatchers.IO) {
+            val enFa = BundledPackInstaller.installBundledIfPresent(context, manager, "packs/en-fa.zip")
+            val faEn = BundledPackInstaller.installBundledIfPresent(context, manager, "packs/fa-en.zip")
+            enFa is PackInstallResult.Success || faEn is PackInstallResult.Success
         }
+        if (changed) installed = manager.listInstalled()
     }
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
