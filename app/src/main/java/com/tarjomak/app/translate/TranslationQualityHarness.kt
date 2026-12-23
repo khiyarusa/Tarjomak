@@ -60,7 +60,7 @@ object TranslationQualityHarness {
         val letters = text.filter { it.isLetter() }
         if (letters.isEmpty()) return 0.0
         val persian = letters.count { it in '\u0600'..'\u06FF' }
-        return persian.toDouble() / letters.size
+        return persian.toDouble() / letters.length
     }
 
     fun charF1(candidate: String, reference: String): Double {
