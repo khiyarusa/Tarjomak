@@ -1,0 +1,740 @@
+package com.tarjomak.app.ui
+
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ArrowForward
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.PhotoLibrary
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.TextFields
+import androidx.compose.material.icons.rounded.Translate
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.tarjomak.app.R
+import com.tarjomak.app.ui.navigation.AppDestination
+import com.tarjomak.app.ui.theme.LocalReducedMotion
+import com.tarjomak.app.ui.theme.TarjomakTheme
+import com.tarjomak.app.ui.theme.motionDuration
+import kotlinx.coroutines.launch
+
+@Composable
+fun TarjomakApp(
+    language: AppLanguage,
+    onLanguageChange: (AppLanguage) -> Unit,
+    reducedMotion: Boolean,
+    onReducedMotionChange: (Boolean) -> Unit,
+    onboardingDone: Boolean,
+    onOnboardingDone: () -> Unit,
+    onReplayOnboarding: () -> Unit,
+) {
+    ProvideLocalizedContent(language) {
+        TarjomakTheme(
+            darkTheme = androidx.compose.foundation.isSystemInDarkTheme(),
+            reducedMotion = reducedMotion,
+        ) {
+            if (!onboardingDone) {
+                OnboardingScreen(onDone = onOnboardingDone)
+            } else {
+                MainShell(
+                    language = language,
+                    onLanguageChange = onLanguageChange,
+                    reducedMotion = reducedMotion,
+                    onReducedMotionChange = onReducedMotionChange,
+                    onReplayOnboarding = onReplayOnboarding,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun MainShell(
+    language: AppLanguage,
+    onLanguageChange: (AppLanguage) -> Unit,
+    reducedMotion: Boolean,
+    onReducedMotionChange: (Boolean) -> Unit,
+    onReplayOnboarding: () -> Unit,
+) {
+    var destination by rememberSaveable { mutableStateOf(AppDestination.HOME) }
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val placeholderText = stringResource(R.string.screen_placeholder)
+    val showPlaceholder = {
+        scope.launch {
+            snackbarHostState.currentSnackbarData?.dismiss()
+            snackbarHostState.showSnackbar(placeholderText)
+        }
+        Unit
+    }
+    val reduced = LocalReducedMotion.current
+    val enterMs = motionDuration(reduced, 260)
+
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+        bottomBar = {
+            TarjomakBottomBar(current = destination, onSelect = { destination = it })
+        },
+    ) { padding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding),
+        ) {
+            AnimatedContent(
+                targetState = destination,
+                label = "main-destination",
+                transitionSpec = {
+                    (fadeIn(tween(enterMs)) + scaleIn(
+                        initialScale = if (reduced) 1f else 0.97f,
+                        animationSpec = tween(enterMs),
+                    )) togetherWith fadeOut(tween(motionDuration(reduced, 120)))
+                },
+            ) { target ->
+                when (target) {
+                    AppDestination.HOME -> HomeScreen(onAction = showPlaceholder)
+                    AppDestination.HISTORY -> PlaceholderScreen(
+                        icon = Icons.Rounded.History,
+                        title = stringResource(R.string.history_empty_title),
+                        body = stringResource(R.string.history_empty_body),
+                    )
+                    AppDestination.GLOSSARY -> PlaceholderScreen(
+                        icon = Icons.Rounded.Star,
+                        title = stringResource(R.string.glossary_empty_title),
+                        body = stringResource(R.string.glossary_empty_body),
+                    )
+                    AppDestination.SETTINGS -> SettingsScreen(
+                        language = language,
+                        onLanguageChange = onLanguageChange,
+                        reducedMotion = reducedMotion,
+                        onReducedMotionChange = onReducedMotionChange,
+                        onReplayOnboarding = onReplayOnboarding,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TarjomakBottomBar(
+    current: AppDestination,
+    onSelect: (AppDestination) -> Unit,
+) {
+    NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
+        AppDestination.entries.forEach { destination ->
+            val selected = destination == current
+            val label = when (destination) {
+                AppDestination.HOME -> stringResource(R.string.nav_home)
+                AppDestination.HISTORY -> stringResource(R.string.nav_history)
+                AppDestination.GLOSSARY -> stringResource(R.string.nav_glossary)
+                AppDestination.SETTINGS -> stringResource(R.string.nav_settings)
+            }
+            val icon = when (destination) {
+                AppDestination.HOME -> Icons.Rounded.Home
+                AppDestination.HISTORY -> Icons.Rounded.History
+                AppDestination.GLOSSARY -> Icons.Rounded.Star
+                AppDestination.SETTINGS -> Icons.Rounded.Settings
+            }
+            NavigationBarItem(
+                selected = selected,
+                onClick = { onSelect(destination) },
+                icon = {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = label,
+                        modifier = Modifier.graphicsLayer {
+                            scaleX = if (selected) 1.08f else 1f
+                            scaleY = if (selected) 1.08f else 1f
+                        },
+                    )
+                },
+                label = { Text(label, maxLines = 1) },
+                alwaysShowLabel = true,
+            )
+        }
+    }
+}
+
+@Composable
+private fun HomeScreen(onAction: () -> Unit) {
+    val reduced = LocalReducedMotion.current
+    val palette = MaterialTheme.colorScheme
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(28.dp))
+                .background(
+                    Brush.linearGradient(
+                        colors = listOf(
+                            palette.primary,
+                            palette.primary.copy(alpha = 0.82f),
+                            palette.secondary.copy(alpha = 0.9f),
+                        ),
+                    ),
+                )
+                .padding(22.dp),
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        modifier = Modifier
+                            .size(44.dp)
+                            .clip(CircleShape)
+                            .background(palette.onPrimary.copy(alpha = 0.18f)),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Translate,
+                            contentDescription = null,
+                            tint = palette.onPrimary,
+                        )
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    Text(
+                        text = stringResource(R.string.app_name),
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = palette.onPrimary,
+                    )
+                }
+                Text(
+                    text = stringResource(R.string.home_title),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = palette.onPrimary,
+                )
+                Text(
+                    text = stringResource(R.string.home_subtitle),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = palette.onPrimary.copy(alpha = 0.9f),
+                )
+            }
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Surface(
+                shape = RoundedCornerShape(50),
+                color = palette.secondaryContainer,
+                modifier = Modifier.weight(1f),
+            ) {
+                Text(
+                    text = stringResource(R.string.direction_en_fa),
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = palette.onSecondaryContainer,
+                    textAlign = TextAlign.Center,
+                )
+            }
+            Surface(
+                shape = RoundedCornerShape(50),
+                color = palette.surfaceVariant,
+                modifier = Modifier.weight(1f),
+            ) {
+                Text(
+                    text = stringResource(R.string.pack_status_missing),
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = palette.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
+
+        Button(
+            onClick = onAction,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 58.dp),
+            shape = RoundedCornerShape(22.dp),
+        ) {
+            Icon(Icons.Rounded.Translate, contentDescription = null)
+            Spacer(Modifier.width(10.dp))
+            Text(
+                text = stringResource(R.string.action_translate_screenshot),
+                style = MaterialTheme.typography.titleMedium,
+            )
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            ActionCard(
+                modifier = Modifier.weight(1f),
+                icon = Icons.Rounded.PhotoLibrary,
+                label = stringResource(R.string.action_pick_image),
+                onClick = onAction,
+            )
+            ActionCard(
+                modifier = Modifier.weight(1f),
+                icon = Icons.Rounded.TextFields,
+                label = stringResource(R.string.action_translate_text),
+                onClick = onAction,
+            )
+        }
+
+        Card(
+            shape = RoundedCornerShape(24.dp),
+            colors = CardDefaults.cardColors(containerColor = palette.surface),
+        ) {
+            Column(
+                modifier = Modifier.padding(18.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.home_suggestion_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = palette.onSurface,
+                )
+                Text(
+                    text = stringResource(R.string.home_suggestion_body),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = palette.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(4.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.Rounded.CheckCircle,
+                        contentDescription = null,
+                        tint = palette.outline,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = stringResource(R.string.home_suggestion_state_off),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = palette.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+
+        Text(
+            text = stringResource(R.string.quality_note),
+            style = MaterialTheme.typography.bodySmall,
+            color = palette.onSurfaceVariant,
+            modifier = Modifier.padding(bottom = 8.dp),
+        )
+        if (reduced) {
+            // Static header path already avoids ambient motion; no extra work.
+            Spacer(Modifier.height(0.dp))
+        }
+    }
+}
+
+@Composable
+private fun ActionCard(
+    modifier: Modifier = Modifier,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    label: String,
+    onClick: () -> Unit,
+) {
+    OutlinedCard(
+        modifier = modifier
+            .heightIn(min = 96.dp)
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(22.dp),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+        }
+    }
+}
+
+@Composable
+private fun PlaceholderScreen(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    title: String,
+    body: String,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(28.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(84.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.surfaceVariant),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(40.dp),
+            )
+        }
+        Spacer(Modifier.height(20.dp))
+        Text(
+            text = title,
+            style = MaterialTheme.typography.headlineMedium,
+            textAlign = TextAlign.Center,
+            color = MaterialTheme.colorScheme.onBackground,
+        )
+        Spacer(Modifier.height(10.dp))
+        Text(
+            text = body,
+            style = MaterialTheme.typography.bodyLarge,
+            textAlign = TextAlign.Center,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun SettingsScreen(
+    language: AppLanguage,
+    onLanguageChange: (AppLanguage) -> Unit,
+    reducedMotion: Boolean,
+    onReducedMotionChange: (Boolean) -> Unit,
+    onReplayOnboarding: () -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Text(
+            text = stringResource(R.string.settings_title),
+            style = MaterialTheme.typography.headlineLarge,
+            color = MaterialTheme.colorScheme.onBackground,
+        )
+        SectionTitle(stringResource(R.string.settings_language_and_translation))
+        Card(shape = RoundedCornerShape(24.dp)) {
+            Column(modifier = Modifier.padding(12.dp)) {
+                AppLanguage.entries.forEach { option ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(16.dp))
+                            .clickable { onLanguageChange(option) }
+                            .padding(horizontal = 10.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RadioButton(
+                            selected = option == language,
+                            onClick = { onLanguageChange(option) },
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            text = stringResource(option.labelRes),
+                            style = MaterialTheme.typography.bodyLarge,
+                        )
+                    }
+                }
+                Text(
+                    text = stringResource(R.string.settings_russian_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                )
+            }
+        }
+
+        SectionTitle(stringResource(R.string.settings_appearance))
+        Card(shape = RoundedCornerShape(24.dp)) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(18.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.settings_reduced_motion),
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    Text(
+                        text = stringResource(R.string.settings_reduced_motion_desc),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Switch(checked = reducedMotion, onCheckedChange = onReducedMotionChange)
+            }
+        }
+
+        SectionTitle(stringResource(R.string.settings_screenshot_suggestion))
+        Card(shape = RoundedCornerShape(24.dp)) {
+            Text(
+                text = stringResource(R.string.home_suggestion_state_off),
+                style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.padding(18.dp),
+            )
+        }
+
+        OutlinedButton(
+            onClick = onReplayOnboarding,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+            shape = RoundedCornerShape(18.dp),
+        ) {
+            Icon(Icons.Rounded.ArrowForward, contentDescription = null)
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(R.string.settings_replay_onboarding))
+        }
+
+        SectionTitle(stringResource(R.string.settings_about))
+        Card(shape = RoundedCornerShape(24.dp)) {
+            Column(
+                modifier = Modifier.padding(18.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.settings_about_version),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    text = stringResource(R.string.quality_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+    }
+}
+
+@Composable
+private fun SectionTitle(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.titleMedium,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(top = 4.dp),
+    )
+}
+
+@Composable
+private fun OnboardingScreen(onDone: () -> Unit) {
+    var page by rememberSaveable { mutableStateOf(0) }
+    val reduced = LocalReducedMotion.current
+    val pages = listOf(
+        OnboardingPage(
+            icon = Icons.Rounded.CheckCircle,
+            title = stringResource(R.string.onboarding_title_offline),
+            body = stringResource(R.string.onboarding_body_offline),
+        ),
+        OnboardingPage(
+            icon = Icons.Rounded.PhotoLibrary,
+            title = stringResource(R.string.onboarding_title_suggestion),
+            body = stringResource(R.string.onboarding_body_suggestion),
+        ),
+        OnboardingPage(
+            icon = Icons.Rounded.Translate,
+            title = stringResource(R.string.onboarding_title_sample),
+            body = stringResource(R.string.onboarding_body_sample),
+        ),
+    )
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(
+                Brush.verticalGradient(
+                    listOf(
+                        MaterialTheme.colorScheme.background,
+                        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f),
+                    ),
+                ),
+            )
+            .padding(24.dp),
+    ) {
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.SpaceBetween,
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
+            ) {
+                TextButton(onClick = onDone) {
+                    Text(stringResource(R.string.onboarding_skip))
+                }
+            }
+
+            AnimatedContent(
+                targetState = page,
+                label = "onboarding-page",
+                transitionSpec = {
+                    (fadeIn(tween(motionDuration(reduced, 280))) + scaleIn(
+                        initialScale = if (reduced) 1f else 0.94f,
+                        animationSpec = tween(motionDuration(reduced, 280)),
+                    )) togetherWith fadeOut(tween(motionDuration(reduced, 140)))
+                },
+            ) { index ->
+                val item = pages[index]
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(18.dp),
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(112.dp)
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            imageVector = item.icon,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(54.dp),
+                        )
+                    }
+                    Text(
+                        text = item.title,
+                        style = MaterialTheme.typography.headlineMedium,
+                        textAlign = TextAlign.Center,
+                        color = MaterialTheme.colorScheme.onBackground,
+                    )
+                    Text(
+                        text = item.body,
+                        style = MaterialTheme.typography.bodyLarge,
+                        textAlign = TextAlign.Center,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(18.dp),
+            ) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    pages.indices.forEach { index ->
+                        val selected = index == page
+                        Box(
+                            modifier = Modifier
+                                .height(8.dp)
+                                .width(if (selected) 26.dp else 8.dp)
+                                .clip(CircleShape)
+                                .background(
+                                    if (selected) MaterialTheme.colorScheme.primary
+                                    else MaterialTheme.colorScheme.outline.copy(alpha = 0.4f),
+                                ),
+                        )
+                    }
+                }
+                Button(
+                    onClick = {
+                        if (page == pages.lastIndex) {
+                            onDone()
+                        } else {
+                            page += 1
+                        }
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 56.dp),
+                    shape = RoundedCornerShape(22.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                    ),
+                ) {
+                    Text(
+                        text = stringResource(
+                            if (page == pages.lastIndex) R.string.onboarding_start else R.string.onboarding_next,
+                        ),
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Icon(Icons.Rounded.ArrowForward, contentDescription = null)
+                }
+            }
+        }
+    }
+}
+
+private data class OnboardingPage(
+    val icon: androidx.compose.ui.graphics.vector.ImageVector,
+    val title: String,
+    val body: String,
+)

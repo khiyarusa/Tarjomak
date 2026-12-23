@@ -44,4 +44,21 @@
     <string name="action_import_pack">Импортировать пакет</string>
     <string name="action_open_settings">Открыть настройки</string>
     <string name="quality_note">Офлайн-перевод хорош для повседневных текстов. Для важных текстов держите под рукой оригинал.</string>
+    <string name="home_direction_label">Направление перевода</string>
+    <string name="home_suggestion_title">Предложения после скриншотов</string>
+    <string name="home_suggestion_body">После установки выключено. Вы сами решаете, когда включить.</string>
+    <string name="home_suggestion_state_off">Предложения выключены</string>
+    <string name="home_pack_chip_missing">Офлайн-пакет ещё не установлен</string>
+    <string name="history_empty_title">Сохранённых переводов нет</string>
+    <string name="history_empty_body">История по умолчанию выключена. Если включить её, сохранённые переводы появятся здесь.</string>
+    <string name="glossary_empty_title">В глоссарии пока нет терминов</string>
+    <string name="glossary_empty_body">Добавьте предпочтительные переводы имён, брендов и технических терминов.</string>
+    <string name="settings_reduced_motion_desc">Короткие затухания вместо пружин и фонового движения.</string>
+    <string name="settings_replay_onboarding">Повторить обучение</string>
+    <string name="settings_appearance">Внешний вид и движение</string>
+    <string name="settings_language_and_translation">Язык и перевод</string>
+    <string name="settings_screenshot_suggestion">Предложения после скриншотов</string>
+    <string name="settings_models">Модели и пакеты</string>
+    <string name="settings_about_version">Версия 0.1.0 · прототипная сборка</string>
+    <string name="settings_russian_hint">Русский интерфейс полный; распознавание и перевод для русского появятся на следующих этапах.</string>
 </resources>

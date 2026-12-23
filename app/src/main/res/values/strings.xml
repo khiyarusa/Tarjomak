@@ -44,4 +44,21 @@
     <string name="action_import_pack">Import pack</string>
     <string name="action_open_settings">Open settings</string>
     <string name="quality_note">Offline translation is good for everyday text. For important text, keep the original handy.</string>
+    <string name="home_direction_label">Translation direction</string>
+    <string name="home_suggestion_title">Screenshot suggestions</string>
+    <string name="home_suggestion_body">Off after install. You choose when to turn it on.</string>
+    <string name="home_suggestion_state_off">Suggestions are off</string>
+    <string name="home_pack_chip_missing">Offline pack not installed yet</string>
+    <string name="history_empty_title">No saved translations</string>
+    <string name="history_empty_body">History is off by default. When you enable it, saved translations appear here.</string>
+    <string name="glossary_empty_title">No glossary terms yet</string>
+    <string name="glossary_empty_body">Add preferred translations for names, brands, and technical terms.</string>
+    <string name="settings_reduced_motion_desc">Use short fades instead of springs and ambient motion.</string>
+    <string name="settings_replay_onboarding">Replay onboarding</string>
+    <string name="settings_appearance">Appearance and motion</string>
+    <string name="settings_language_and_translation">Language and translation</string>
+    <string name="settings_screenshot_suggestion">Screenshot suggestions</string>
+    <string name="settings_models">Models and packs</string>
+    <string name="settings_about_version">Version 0.1.0 · prototype build</string>
+    <string name="settings_russian_hint">Russian interface is complete; Russian OCR/translation gates arrive in later stages.</string>
 </resources>

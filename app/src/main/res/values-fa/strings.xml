@@ -44,4 +44,21 @@
     <string name="action_import_pack">ورود بسته</string>
     <string name="action_open_settings">باز کردن تنظیمات</string>
     <string name="quality_note">ترجمه آفلاین برای متن‌های روزمره خوب است؛ برای متن مهم، متن اصلی را هم چک کن.</string>
+    <string name="home_direction_label">جهت ترجمه</string>
+    <string name="home_suggestion_title">پیشنهاد اسکرین‌شات</string>
+    <string name="home_suggestion_body">بعد از نصب خاموش است. هر وقت خواستی خودت روشنش می‌کنی.</string>
+    <string name="home_suggestion_state_off">پیشنهادها خاموش‌اند</string>
+    <string name="home_pack_chip_missing">بسته آفلاین هنوز نصب نشده</string>
+    <string name="history_empty_title">هنوز ترجمه‌ای ذخیره نشده</string>
+    <string name="history_empty_body">تاریخچه به‌صورت پیش‌فرض خاموش است. اگر روشنش کنی، ترجمه‌های ذخیره‌شده اینجا می‌آیند.</string>
+    <string name="glossary_empty_title">هنوز واژه‌ای در واژه‌نامه نیست</string>
+    <string name="glossary_empty_body">ترجمه دلخواهت برای اسمها، برندها و اصطلاح‌های فنی را اضافه کن.</string>
+    <string name="settings_reduced_motion_desc">از محوهای کوتاه به‌جای فنر و حرکت پس‌زمینه استفاده کن.</string>
+    <string name="settings_replay_onboarding">پخش دوباره راهنمای شروع</string>
+    <string name="settings_appearance">ظاهر و حرکت</string>
+    <string name="settings_language_and_translation">زبان و ترجمه</string>
+    <string name="settings_screenshot_suggestion">پیشنهاد اسکرین‌شات</string>
+    <string name="settings_models">مدل‌ها و بسته‌ها</string>
+    <string name="settings_about_version">نسخه ۰٫۱٫۰ · ساخت نمونه</string>
+    <string name="settings_russian_hint">رابط روسی کامل است؛ دروازه‌های تشخیص متن و ترجمه روسی در مراحل بعد می‌آیند.</string>
 </resources>
