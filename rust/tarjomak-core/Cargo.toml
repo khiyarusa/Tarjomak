@@ -1,0 +1,12 @@
+[package]
+name = "tarjomak-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Deterministic offline core logic for Tarjomak"
+
+[lints]
+workspace = true
+
+[dependencies]

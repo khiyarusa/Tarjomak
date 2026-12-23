@@ -1,0 +1,35 @@
+//! Deterministic, platform-independent core for Tarjomak.
+//!
+//! Android owns UI/service/overlay concerns; this crate owns pure text,
+//! layout and policy logic that can be tested on CI without an emulator.
+
+/// Version of the Kotlin/Rust data contract.
+pub const CONTRACT_VERSION: u32 = 1;
+
+/// Returns the crate version as a plain string for diagnostics.
+#[must_use]
+pub fn core_version() -> String {
+    env!("CARGO_PKG_VERSION").to_owned()
+}
+
+/// Validates that the Kotlin side and the Rust core speak the same contract.
+#[must_use]
+pub fn contract_is_compatible(peer_version: u32) -> bool {
+    peer_version == CONTRACT_VERSION
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn version_is_not_empty() {
+        assert!(!core_version().is_empty());
+    }
+
+    #[test]
+    fn contract_version_matches() {
+        assert!(contract_is_compatible(CONTRACT_VERSION));
+        assert!(!contract_is_compatible(CONTRACT_VERSION + 1));
+    }
+}
