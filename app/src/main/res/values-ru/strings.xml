@@ -85,4 +85,16 @@
     <string name="ocr_no_text_body">Попробуйте более чёткий скриншот или обрежьте область текста.</string>
     <string name="ocr_failed_title">Не удалось распознать текст</string>
     <string name="ocr_failed_body">Изображение всё равно импортировано. Попробуйте другое.</string>
+    <string name="pack_installed_version">Версия %1$s · %2$d МБ</string>
+    <string name="pack_import_success">Пакет установлен: %1$s</string>
+    <string name="pack_import_failed_title">Не удалось установить пакет</string>
+    <string name="pack_import_invalid">Это не действительный пакет Tarjomak.</string>
+    <string name="pack_import_hash">Проверка пакета не пройдена. Файл может быть повреждён или изменён.</string>
+    <string name="pack_import_size">Размер файла пакета не совпадает с манифестом.</string>
+    <string name="pack_import_path">Пакет содержит небезопасный путь файла.</string>
+    <string name="pack_import_too_large">Пакет больше безопасного предела.</string>
+    <string name="pack_import_missing">В пакете отсутствуют обязательные файлы.</string>
+    <string name="pack_import_io">Не удалось открыть файл пакета.</string>
+    <string name="pack_importing">Проверка пакета…</string>
+    <string name="pack_rollback">Откатить</string>
 </resources>

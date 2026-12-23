@@ -85,4 +85,16 @@
     <string name="ocr_no_text_body">Try a sharper screenshot or crop the text area.</string>
     <string name="ocr_failed_title">Text recognition failed</string>
     <string name="ocr_failed_body">The image is still imported. Try another image.</string>
+    <string name="pack_installed_version">Version %1$s · %2$d MB</string>
+    <string name="pack_import_success">Pack installed: %1$s</string>
+    <string name="pack_import_failed_title">Pack import failed</string>
+    <string name="pack_import_invalid">This file is not a valid Tarjomak pack.</string>
+    <string name="pack_import_hash">Pack verification failed. The file may be damaged or modified.</string>
+    <string name="pack_import_size">Pack file size does not match its manifest.</string>
+    <string name="pack_import_path">Pack contains an unsafe file path.</string>
+    <string name="pack_import_too_large">Pack is larger than the safe limit.</string>
+    <string name="pack_import_missing">Pack is missing required files.</string>
+    <string name="pack_import_io">Could not open the pack file.</string>
+    <string name="pack_importing">Verifying pack…</string>
+    <string name="pack_rollback">Roll back</string>
 </resources>

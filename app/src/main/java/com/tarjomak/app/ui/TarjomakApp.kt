@@ -918,6 +918,8 @@ private fun SettingsScreen(
             }
         }
 
+        PackSettingsSection()
+
         SectionTitle(stringResource(R.string.settings_screenshot_suggestion))
         Card(shape = RoundedCornerShape(24.dp)) {
             Text(

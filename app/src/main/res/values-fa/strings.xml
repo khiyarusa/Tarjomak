@@ -85,4 +85,16 @@
     <string name="ocr_no_text_body">یک اسکرین‌شات واضح‌تر امتحان کن یا ناحیه متن را برش بده.</string>
     <string name="ocr_failed_title">تشخیص متن ناموفق بود</string>
     <string name="ocr_failed_body">تصویر همچنان وارد شده است. عکس دیگری را امتحان کن.</string>
+    <string name="pack_installed_version">نسخه %1$s · %2$d مگابایت</string>
+    <string name="pack_import_success">بسته نصب شد: %1$s</string>
+    <string name="pack_import_failed_title">نصب بسته ناموفق بود</string>
+    <string name="pack_import_invalid">این فایل بسته معتبر ترجمک نیست.</string>
+    <string name="pack_import_hash">تأیید بسته ناموفق بود. ممکن است فایل خراب یا دست‌کاری شده باشد.</string>
+    <string name="pack_import_size">حجم فایل بسته با manifest آن نمی‌خواند.</string>
+    <string name="pack_import_path">بسته شامل مسیر فایل ناامن است.</string>
+    <string name="pack_import_too_large">بسته از حد امن بزرگ‌تر است.</string>
+    <string name="pack_import_missing">فایل‌های لازم بسته موجود نیست.</string>
+    <string name="pack_import_io">باز کردن فایل بسته ممکن نشد.</string>
+    <string name="pack_importing">در حال تأیید بسته…</string>
+    <string name="pack_rollback">بازگردانی نسخه قبل</string>
 </resources>
