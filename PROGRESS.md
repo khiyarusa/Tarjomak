@@ -22,3 +22,4 @@ A stage is done only with pushed implementation commit + green CI + evidence her
 |---|---|---|---|---|
 | 00 | Repo, CI and docs skeleton | ec0674a | run 51443726403 success | docs check OK; manifest audit OK; Rust fmt/clippy/test OK (2 tests); Android lint+unit+assembleOfflineDebug OK; APK artifact uploaded |
 | 01 | Design tokens and theme | c232f4e | run 51444937172 success | Vazirmatn variable font + OFL asset; light/dark/high-contrast palettes with WCAG contrast checks; typography, 20–28dp shapes, motion tokens; fa/ru/en strings skeleton; Kotlin DesignTokensTest 4 tests OK |
+| 02 | Compose app shell | cd7273b | run 51445966252 success | 4-destination animated bottom nav, 3-card onboarding with replay, settings with fa/ru/en language + reduced-motion persistence, RTL/LTR switch, placeholder empty/action states; tools/check_i18n.py in CI (61 strings x 3 locales); AppLanguageTest 3 tests + DesignTokensTest OK |
