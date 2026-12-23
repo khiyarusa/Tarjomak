@@ -24,7 +24,7 @@ mod tests {
 
     #[test]
     fn version_is_not_empty() {
-        assert!(!core_version().is_empty());
+        assert_ne!(core_version(), "");
     }
 
     #[test]

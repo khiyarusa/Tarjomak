@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["rust/tarjomak-core"]
+members = ["rust/tarjomak-core", "rust/tarjomak-ffi"]
 
 [workspace.package]
 version = "0.1.0"

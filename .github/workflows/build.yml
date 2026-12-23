@@ -1,0 +1,63 @@
+name: Build
+
+on:
+  push:
+    paths:
+      - "rust/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "rust-toolchain.toml"
+      - ".github/workflows/build.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  native-arm64:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.100.1"
+          targets: aarch64-linux-android
+      - uses: Swatinem/rust-cache@v2
+      - name: Install pinned cargo-ndk
+        run: command -v cargo-ndk >/dev/null || cargo install cargo-ndk --locked --version 3.5.4
+      - name: Build arm64 native library with 16 KB page alignment
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          NDK=$(ls -d "$SDK"/ndk/* 2>/dev/null | sort -V | tail -1 || true)
+          if [ -z "$NDK" ]; then
+            NDK="$SDK/ndk/27.2.12479018"
+            yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" "ndk;27.2.12479018" >/dev/null
+          fi
+          echo "Using NDK: $NDK"
+          export ANDROID_NDK_HOME="$NDK"
+          export ANDROID_NDK_ROOT="$NDK"
+          cargo ndk -t arm64-v8a -o target/android-jniLibs build --release -p tarjomak-ffi
+          LIB="target/android-jniLibs/arm64-v8a/libtarjomak_ffi.so"
+          test -f "$LIB"
+          ls -lh "$LIB"
+          readelf -l "$LIB" | grep -E "LOAD|Align" | head -10 || true
+      - name: Build host library and generate UniFFI Kotlin bindings
+        run: |
+          cargo build --release -p tarjomak-ffi
+          cargo run --release -p tarjomak-ffi --bin uniffi-bindgen -- \
+            generate --library target/release/libtarjomak_ffi.so \
+            --language kotlin --out-dir target/uniffi-kotlin
+          find target/uniffi-kotlin -type f -maxdepth 5
+      - name: Upload native library
+        uses: actions/upload-artifact@v4
+        with:
+          name: tarjomak-ffi-arm64
+          path: target/android-jniLibs/arm64-v8a/libtarjomak_ffi.so
+          retention-days: 14
+      - name: Upload generated Kotlin bindings
+        uses: actions/upload-artifact@v4
+        with:
+          name: tarjomak-uniffi-kotlin
+          path: target/uniffi-kotlin
+          retention-days: 14
