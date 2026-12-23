@@ -21,3 +21,4 @@ A stage is done only with pushed implementation commit + green CI + evidence her
 | Stage | Scope | Commit | CI | Evidence / tests |
 |---|---|---|---|---|
 | 00 | Repo, CI and docs skeleton | ec0674a | run 51443726403 success | docs check OK; manifest audit OK; Rust fmt/clippy/test OK (2 tests); Android lint+unit+assembleOfflineDebug OK; APK artifact uploaded |
+| 01 | Design tokens and theme | c232f4e | run 51444937172 success | Vazirmatn variable font + OFL asset; light/dark/high-contrast palettes with WCAG contrast checks; typography, 20–28dp shapes, motion tokens; fa/ru/en strings skeleton; Kotlin DesignTokensTest 4 tests OK |
