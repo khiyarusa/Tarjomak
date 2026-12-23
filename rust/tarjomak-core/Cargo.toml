@@ -10,3 +10,7 @@ description = "Deterministic offline core logic for Tarjomak"
 workspace = true
 
 [dependencies]
+unicode-normalization = "0.1.24"
+
+[dev-dependencies]
+proptest = "1.5"

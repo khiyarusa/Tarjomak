@@ -11,7 +11,8 @@ jobs:
   changes:
     runs-on: ubuntu-latest
     outputs:
-      code: ${{ steps.filter.outputs.code }}
+      android: ${{ steps.filter.outputs.android }}
+      rust: ${{ steps.filter.outputs.rust }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -26,16 +27,22 @@ jobs:
             base="${{ github.event.before }}"
             head="${{ github.sha }}"
           fi
+          android=false
+          rust=false
           if [ -z "$base" ] || [ "$base" = "0000000000000000000000000000000000000000" ]; then
-            echo "code=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          changed=$(git diff --name-only "$base" "$head" || true)
-          if echo "$changed" | grep -Ev '^(PROGRESS\.md|README(\.[a-z]+)?\.md|NOTICE\.md|docs/.*)$' | grep -q .; then
-            echo "code=true" >> "$GITHUB_OUTPUT"
+            android=true
+            rust=true
           else
-            echo "code=false" >> "$GITHUB_OUTPUT"
+            changed=$(git diff --name-only "$base" "$head" || true)
+            if echo "$changed" | grep -Eq '^(app/|gradle/|build\.gradle|settings\.gradle|gradlew|tools/(audit_manifest|check_i18n)\.py|\.github/workflows/ci\.yml)'; then
+              android=true
+            fi
+            if echo "$changed" | grep -Eq '^(rust/|Cargo\.|rust-toolchain\.toml|\.github/workflows/(ci|build)\.yml)'; then
+              rust=true
+            fi
           fi
+          echo "android=$android" >> "$GITHUB_OUTPUT"
+          echo "rust=$rust" >> "$GITHUB_OUTPUT"
 
   docs:
     runs-on: ubuntu-latest
@@ -50,7 +57,7 @@ jobs:
 
   rust:
     needs: changes
-    if: needs.changes.outputs.code == 'true'
+    if: needs.changes.outputs.rust == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -68,7 +75,7 @@ jobs:
 
   android:
     needs: changes
-    if: needs.changes.outputs.code == 'true'
+    if: needs.changes.outputs.android == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
