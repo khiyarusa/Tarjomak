@@ -120,4 +120,9 @@
     <string name="result_hold_to_peek">نگه دار تا متن اصلی دیده شود</string>
     <string name="result_share_translated">اشتراک‌گذاری تصویر ترجمه‌شده</string>
     <string name="result_export_failed">خروجی گرفتن از تصویر ممکن نشد</string>
+    <string name="result_edit_ocr">ویرایش متن OCR</string>
+    <string name="result_retranslate">ذخیره و ترجمه دوباره</string>
+    <string name="result_cancel">لغو</string>
+    <string name="result_undo">واگرد</string>
+    <string name="result_edit_failed">ترجمه دوباره این بلوک ممکن نشد</string>
 </resources>

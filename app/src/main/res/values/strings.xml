@@ -120,4 +120,9 @@
     <string name="result_hold_to_peek">Hold to peek original</string>
     <string name="result_share_translated">Share translated image</string>
     <string name="result_export_failed">Could not export the image</string>
+    <string name="result_edit_ocr">Edit OCR text</string>
+    <string name="result_retranslate">Save and retranslate</string>
+    <string name="result_cancel">Cancel</string>
+    <string name="result_undo">Undo</string>
+    <string name="result_edit_failed">Could not retranslate this block</string>
 </resources>

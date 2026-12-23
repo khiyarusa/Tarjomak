@@ -30,6 +30,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.rounded.Undo
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -37,8 +39,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -71,7 +75,10 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import com.tarjomak.app.R
 import com.tarjomak.app.ocr.NormalizedBox
+import com.tarjomak.app.translate.EnFaTranslator
+import com.tarjomak.app.translate.FaEnTranslator
 import com.tarjomak.app.translate.TranslationDirection
+import com.tarjomak.app.translate.Translator
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 
@@ -113,6 +120,14 @@ fun ResultScreen(result: ResultData, onClose: () -> Unit) {
     var pan by remember { mutableStateOf(Offset.Zero) }
     var exportFailed by remember { mutableStateOf(false) }
     var lastDetent by remember { mutableIntStateOf(-1) }
+    var blocks by remember(result) { mutableStateOf(result.blocks) }
+    val editHistory = remember(result) { EditHistory() }
+    var editing by remember { mutableStateOf(false) }
+    var editText by remember { mutableStateOf("") }
+    var editFailed by remember { mutableStateOf(false) }
+    val translator: Translator = remember(result.direction) {
+        if (result.direction == TranslationDirection.FA_EN) FaEnTranslator() else EnFaTranslator()
+    }
     val aspect = if (result.imageHeight > 0) result.imageWidth.toFloat() / result.imageHeight else 1f
 
     LaunchedEffect(slider, mode) {
@@ -132,10 +147,15 @@ fun ResultScreen(result: ResultData, onClose: () -> Unit) {
         }
     }
 
+    LaunchedEffect(selected) {
+        editing = false
+        editFailed = false
+    }
+
     val exportAndShare: () -> Unit = {
         scope.launch {
             exportFailed = false
-            val file = ResultExporter.exportPng(context, result)
+            val file = ResultExporter.exportPng(context, result.copy(blocks = blocks))
             if (file == null) {
                 exportFailed = true
                 return@launch
@@ -188,7 +208,24 @@ fun ResultScreen(result: ResultData, onClose: () -> Unit) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            if (result.blocks.isNotEmpty()) {
+            if (editHistory.canUndo()) {
+                IconButton(
+                    onClick = {
+                        editHistory.undo(blocks)?.let { restored ->
+                            blocks = restored
+                            selected = null
+                            editing = false
+                        }
+                    },
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Undo,
+                        contentDescription = stringResource(R.string.result_undo),
+                        tint = MaterialTheme.colorScheme.primary,
+                    )
+                }
+            }
+            if (blocks.isNotEmpty()) {
                 IconButton(onClick = exportAndShare) {
                     Icon(
                         imageVector = Icons.Rounded.Share,
@@ -263,7 +300,7 @@ fun ResultScreen(result: ResultData, onClose: () -> Unit) {
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                result.blocks.forEach { block ->
+                blocks.forEach { block ->
                     Card(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -315,7 +352,7 @@ fun ResultScreen(result: ResultData, onClose: () -> Unit) {
                     .padding(12.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                if (result.blocks.isEmpty()) {
+                if (blocks.isEmpty()) {
                     Text(
                         text = stringResource(R.string.result_no_text),
                         style = MaterialTheme.typography.bodyLarge,
@@ -372,7 +409,7 @@ fun ResultScreen(result: ResultData, onClose: () -> Unit) {
                                     }
                                 },
                         ) {
-                            result.blocks.forEach { block ->
+                            blocks.forEach { block ->
                                 val cardOffsetX = imageBoxWidth * block.box.x
                                 val cardOffsetY = imageBoxHeight * block.box.y
                                 val cardWidth = (imageBoxWidth * block.box.width).coerceAtLeast(52.dp)
@@ -449,11 +486,69 @@ fun ResultScreen(result: ResultData, onClose: () -> Unit) {
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.primary,
                 )
-                Text(
-                    text = block.original,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
+                if (editing) {
+                    OutlinedTextField(
+                        value = editText,
+                        onValueChange = { editText = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text(stringResource(R.string.result_original_label)) },
+                        minLines = 2,
+                    )
+                    if (editFailed) {
+                        Text(
+                            text = stringResource(R.string.result_edit_failed),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Button(
+                            onClick = {
+                                val outcome = BlockEditing.retranslateBlock(
+                                    blocks = blocks,
+                                    blockId = block.id,
+                                    newOriginal = editText,
+                                    translator = translator,
+                                    direction = result.direction,
+                                )
+                                when (outcome) {
+                                    is BlockEditResult.Updated -> {
+                                        editHistory.push(blocks)
+                                        blocks = outcome.blocks
+                                        selected = outcome.blocks.firstOrNull { it.id == block.id }
+                                        editing = false
+                                        editFailed = false
+                                    }
+                                    is BlockEditResult.Failure -> editFailed = true
+                                }
+                            },
+                        ) {
+                            Text(stringResource(R.string.result_retranslate))
+                        }
+                        TextButton(onClick = {
+                            editing = false
+                            editFailed = false
+                        }) {
+                            Text(stringResource(R.string.result_cancel))
+                        }
+                    }
+                } else {
+                    Text(
+                        text = block.original,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    TextButton(onClick = {
+                        editText = block.original
+                        editing = true
+                        editFailed = false
+                    }) {
+                        Text(stringResource(R.string.result_edit_ocr))
+                    }
+                }
                 Text(
                     text = stringResource(R.string.result_translation_label),
                     style = MaterialTheme.typography.labelLarge,

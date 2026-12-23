@@ -120,4 +120,9 @@
     <string name="result_hold_to_peek">Удерживайте, чтобы увидеть оригинал</string>
     <string name="result_share_translated">Поделиться переведённым изображением</string>
     <string name="result_export_failed">Не удалось экспортировать изображение</string>
+    <string name="result_edit_ocr">Изменить текст OCR</string>
+    <string name="result_retranslate">Сохранить и перевести</string>
+    <string name="result_cancel">Отмена</string>
+    <string name="result_undo">Отменить</string>
+    <string name="result_edit_failed">Не удалось перевести этот блок</string>
 </resources>
