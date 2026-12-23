@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "cases": [
+    {"id":"hello","input":"Hello","reference":"سلام"},
+    {"id":"settings","input":"Settings","reference":"تنظیمات"},
+    {"id":"home","input":"Home","reference":"خانه"},
+    {"id":"search","input":"Search","reference":"جستجو"},
+    {"id":"wifi","input":"Wi-Fi","reference":"وای‌فای"},
+    {"id":"bluetooth","input":"Bluetooth","reference":"بلوتوث"},
+    {"id":"offline","input":"Offline translation","reference":"ترجمه آفلاین"},
+    {"id":"cancel","input":"Cancel","reference":"لغو"},
+    {"id":"save","input":"Save","reference":"ذخیره"},
+    {"id":"delete","input":"Delete","reference":"حذف"},
+    {"id":"retry","input":"Retry","reference":"تلاش دوباره"},
+    {"id":"copy","input":"Copy","reference":"کپی"},
+    {"id":"share","input":"Share","reference":"اشتراک‌گذاری"},
+    {"id":"close","input":"Close","reference":"بستن"},
+    {"id":"open","input":"Open","reference":"باز کردن"},
+    {"id":"next","input":"Next","reference":"بعدی"},
+    {"id":"back","input":"Back","reference":"بازگشت"},
+    {"id":"done","input":"Done","reference":"انجام شد"},
+    {"id":"version","input":"Version 2.0","reference":"نسخه 2.0","requiredTokens":["2.0"]},
+    {"id":"url","input":"Visit https://example.com","reference":"بازدید از https://example.com","requiredTokens":["https://example.com"]}
+  ]
+}

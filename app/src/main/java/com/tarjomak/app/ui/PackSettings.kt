@@ -23,6 +23,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -34,6 +35,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.tarjomak.app.R
+import com.tarjomak.app.pack.BundledPackInstaller
 import com.tarjomak.app.pack.InstalledPack
 import com.tarjomak.app.pack.PackFailure
 import com.tarjomak.app.pack.PackInstallResult
@@ -54,6 +56,13 @@ fun PackSettingsSection() {
     var message by remember { mutableStateOf<String?>(null) }
     var isError by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+
+    LaunchedEffect(manager) {
+        val result = withContext(Dispatchers.IO) { BundledPackInstaller.installBundledIfPresent(context, manager) }
+        if (result is PackInstallResult.Success) {
+            installed = manager.listInstalled()
+        }
+    }
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
