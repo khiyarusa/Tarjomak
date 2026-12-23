@@ -114,4 +114,10 @@
     <string name="result_ready">ترجمه آماده است</string>
     <string name="result_view">دیدن ترجمه روی تصویر</string>
     <string name="result_no_text">متن خوانایی برای نمایش روی تصویر نیست</string>
+    <string name="result_mode_overlay">روی تصویر</string>
+    <string name="result_mode_slider">اسلایدر</string>
+    <string name="result_mode_text_list">فهرست متن</string>
+    <string name="result_hold_to_peek">نگه دار تا متن اصلی دیده شود</string>
+    <string name="result_share_translated">اشتراک‌گذاری تصویر ترجمه‌شده</string>
+    <string name="result_export_failed">خروجی گرفتن از تصویر ممکن نشد</string>
 </resources>

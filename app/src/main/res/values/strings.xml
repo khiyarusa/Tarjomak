@@ -114,4 +114,10 @@
     <string name="result_ready">Translation ready</string>
     <string name="result_view">View translated overlay</string>
     <string name="result_no_text">No readable text to overlay</string>
+    <string name="result_mode_overlay">Overlay</string>
+    <string name="result_mode_slider">Slider</string>
+    <string name="result_mode_text_list">Text list</string>
+    <string name="result_hold_to_peek">Hold to peek original</string>
+    <string name="result_share_translated">Share translated image</string>
+    <string name="result_export_failed">Could not export the image</string>
 </resources>

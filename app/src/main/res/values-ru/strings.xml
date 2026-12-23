@@ -114,4 +114,10 @@
     <string name="result_ready">Перевод готов</string>
     <string name="result_view">Открыть перевод поверх изображения</string>
     <string name="result_no_text">Нет читаемого текста для наложения</string>
+    <string name="result_mode_overlay">Поверх изображения</string>
+    <string name="result_mode_slider">Слайдер</string>
+    <string name="result_mode_text_list">Список текста</string>
+    <string name="result_hold_to_peek">Удерживайте, чтобы увидеть оригинал</string>
+    <string name="result_share_translated">Поделиться переведённым изображением</string>
+    <string name="result_export_failed">Не удалось экспортировать изображение</string>
 </resources>
