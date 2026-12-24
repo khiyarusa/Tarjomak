@@ -119,7 +119,7 @@ fun PrivacyDashboardScreen(onClose: () -> Unit) {
                 color = MaterialTheme.colorScheme.onBackground,
             )
         }
-        SectionTitle(stringResource(R.string.privacy_permissions_title))
+        DashboardSectionTitle(stringResource(R.string.privacy_permissions_title))
         Card(shape = RoundedCornerShape(24.dp)) {
             Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 StateRow(stringResource(R.string.privacy_media_access), accessText)
@@ -147,7 +147,7 @@ fun PrivacyDashboardScreen(onClose: () -> Unit) {
                 )
             }
         }
-        SectionTitle(stringResource(R.string.privacy_packs_title))
+        DashboardSectionTitle(stringResource(R.string.privacy_packs_title))
         Card(shape = RoundedCornerShape(24.dp)) {
             Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf("en-fa", "fa-en", "en-ru", "ru-en").forEach { id ->
@@ -163,7 +163,7 @@ fun PrivacyDashboardScreen(onClose: () -> Unit) {
                 }
             }
         }
-        SectionTitle(stringResource(R.string.privacy_diagnostics_title))
+        DashboardSectionTitle(stringResource(R.string.privacy_diagnostics_title))
         Card(shape = RoundedCornerShape(24.dp)) {
             Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
@@ -199,7 +199,7 @@ fun PrivacyDashboardScreen(onClose: () -> Unit) {
                 }
             }
         }
-        SectionTitle(stringResource(R.string.privacy_delete_title))
+        DashboardSectionTitle(stringResource(R.string.privacy_delete_title))
         Card(shape = RoundedCornerShape(24.dp)) {
             Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
@@ -248,6 +248,16 @@ fun PrivacyDashboardScreen(onClose: () -> Unit) {
             },
         )
     }
+}
+
+@Composable
+private fun DashboardSectionTitle(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.titleMedium,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(top = 4.dp),
+    )
 }
 
 @Composable
