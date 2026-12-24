@@ -300,6 +300,81 @@ fn provider_languages(
     Ok((source, target))
 }
 
+/// Builds a LibreTranslate/custom self-hosted endpoint request.
+///
+/// # Errors
+/// Returns [`ProviderError`] for invalid provider/config/language/text.
+pub fn self_hosted_request(
+    config: &ProviderConfig,
+    api_key: Option<&str>,
+    request: &ProviderRequest,
+) -> Result<HttpRequest, ProviderError> {
+    validate_config(config)?;
+    if !matches!(
+        config.provider,
+        ProviderKind::LibreTranslate | ProviderKind::Custom
+    ) {
+        return Err(ProviderError::Config(OnlineError::InvalidEndpoint));
+    }
+    let (source, target) = provider_languages(request)?;
+    let mut payload = serde_json::json!({
+        "q": request.text,
+        "source": source.to_ascii_lowercase(),
+        "target": target.to_ascii_lowercase(),
+        "format": "text"
+    });
+    if let Some(key) = api_key.filter(|value| !value.trim().is_empty()) {
+        payload["api_key"] = serde_json::Value::String(key.to_owned());
+    }
+    Ok(HttpRequest {
+        method: "POST".to_owned(),
+        url: config.endpoint.clone(),
+        headers: vec![("Content-Type".to_owned(), "application/json".to_owned())],
+        body: payload.to_string(),
+    })
+}
+
+/// Parses LibreTranslate-style (`translatedText`) or custom (`translation`) response JSON.
+///
+/// # Errors
+/// Returns [`ProviderError::InvalidResponse`] on malformed/empty payload.
+pub fn parse_self_hosted_response(body: &str) -> Result<String, ProviderError> {
+    let value: serde_json::Value =
+        serde_json::from_str(body).map_err(|_| ProviderError::InvalidResponse)?;
+    let text = value
+        .get("translatedText")
+        .or_else(|| {
+            value
+                .get("translation")
+                .and_then(|v| v.get("text"))
+                .or_else(|| value.get("translation"))
+        })
+        .and_then(serde_json::Value::as_str)
+        .ok_or(ProviderError::InvalidResponse)?;
+    if text.trim().is_empty() {
+        return Err(ProviderError::InvalidResponse);
+    }
+    Ok(text.to_owned())
+}
+
+/// Custom endpoint guard: must be HTTPS or loopback emulator host (already validated in config).
+#[must_use]
+pub fn is_self_hosted_endpoint(endpoint: &str) -> bool {
+    let value = endpoint.trim();
+    value.starts_with("https://")
+        || value.starts_with("http://127.0.0.1")
+        || value.starts_with("http://localhost")
+        || value.starts_with("http://10.0.2.2")
+}
+
+/// Validates custom endpoint path does not contain credentials or query secrets.
+#[must_use]
+pub fn endpoint_has_embedded_credentials(endpoint: &str) -> bool {
+    endpoint.contains('@')
+        || endpoint.to_ascii_lowercase().contains("key=")
+        || endpoint.contains("token=")
+}
+
 fn map_language(code: &str) -> Result<&'static str, ProviderError> {
     match code.trim().to_ascii_lowercase().as_str() {
         "en" => Ok("EN"),
@@ -469,5 +544,52 @@ mod tests {
         );
         assert_eq!(map_quota_error(401, Some(10)), (ProviderError::Auth, None));
         assert_eq!(map_quota_error(503, Some(10)), (ProviderError::Http, None));
+    }
+    #[test]
+    fn self_hosted_request_and_response_contract() {
+        let mut cfg = config();
+        cfg.provider = ProviderKind::LibreTranslate;
+        cfg.endpoint = "http://127.0.0.1:5000/translate".to_owned();
+        let built = self_hosted_request(&cfg, Some("local-key"), &request()).expect("libre");
+        assert_eq!(built.method, "POST");
+        assert!(built.body.contains("\"q\":\"Hello world\""));
+        assert!(built.body.contains("\"source\":\"en\""));
+        assert!(built.body.contains("\"target\":\"fa\""));
+        assert!(built.body.contains("\"api_key\":\"local-key\""));
+        assert_eq!(
+            parse_self_hosted_response(r#"{"translatedText":"سلام دنیا"}"#),
+            Ok("سلام دنیا".to_owned())
+        );
+        assert_eq!(
+            parse_self_hosted_response(r#"{"translation":{"text":"سلام"}}"#),
+            Ok("سلام".to_owned())
+        );
+        assert_eq!(
+            parse_self_hosted_response("{}"),
+            Err(ProviderError::InvalidResponse)
+        );
+    }
+
+    #[test]
+    fn self_hosted_validation_and_credentials_guard() {
+        let mut cfg = config();
+        cfg.provider = ProviderKind::Custom;
+        cfg.endpoint = "https://my-translate.example.org/v1/translate".to_owned();
+        assert!(self_hosted_request(&cfg, None, &request()).is_ok());
+        assert!(is_self_hosted_endpoint("https://my-translate.example.org"));
+        assert!(is_self_hosted_endpoint("http://localhost:8000"));
+        assert!(!is_self_hosted_endpoint("http://public.example.org"));
+        assert!(endpoint_has_embedded_credentials(
+            "https://user:pass@example.org"
+        ));
+        assert!(endpoint_has_embedded_credentials(
+            "https://example.org/?key=secret"
+        ));
+        assert!(!endpoint_has_embedded_credentials(
+            "https://example.org/translate"
+        ));
+        let mut wrong = config();
+        wrong.provider = ProviderKind::DeepL;
+        assert!(self_hosted_request(&wrong, None, &request()).is_err());
     }
 }
