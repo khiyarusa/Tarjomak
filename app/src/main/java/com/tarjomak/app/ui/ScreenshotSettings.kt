@@ -224,7 +224,6 @@ fun ScreenshotSettingsSection() {
             }
         }
     }
-}
 
     if (showExplanation) {
         val isDeniedAfterRequest = requestedOnce && accessLevel == MediaAccessLevel.DENIED
@@ -276,3 +275,4 @@ fun ScreenshotSettingsSection() {
             },
         )
     }
+}
