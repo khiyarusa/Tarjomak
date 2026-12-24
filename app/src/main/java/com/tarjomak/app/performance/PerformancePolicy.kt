@@ -14,6 +14,7 @@ data class PerformanceProfile(
     val maxOcrLongEdge: Int,
     val maxParallelJobs: Int,
     val ambientAnimationsEnabled: Boolean,
+    val lowRamDevice: Boolean = false,
 )
 
 data class MemoryBudget(
@@ -45,17 +46,19 @@ object PerformancePolicy {
         tier: DeviceTier,
         thermalHot: Boolean = false,
         batterySaver: Boolean = false,
+        lowRamDevice: Boolean = false,
     ): PerformanceProfile {
         val light = thermalHot || batterySaver
-        val constrained = tier == DeviceTier.WEAK || light
+        val constrained = tier == DeviceTier.WEAK || light || lowRamDevice
         return PerformanceProfile(
             tier = tier,
             thermalHot = thermalHot,
             batterySaver = batterySaver,
-            lightMode = light,
+            lightMode = light || lowRamDevice,
             maxOcrLongEdge = if (constrained) OCR_EDGE_CONSTRAINED else OCR_EDGE_STRONG,
             maxParallelJobs = if (constrained) 2 else 4,
             ambientAnimationsEnabled = !constrained,
+            lowRamDevice = lowRamDevice,
         )
     }
 }

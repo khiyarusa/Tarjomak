@@ -18,6 +18,7 @@ import com.tarjomak.app.data.SettingsStore
 import com.tarjomak.app.importer.ShareImport
 import com.tarjomak.app.quick.AppCommand
 import com.tarjomak.app.performance.DevicePerformance
+import com.tarjomak.app.performance.RuntimeMemory
 import com.tarjomak.app.quick.QuickActionRouter
 import com.tarjomak.app.importer.ShareImportParser
 import com.tarjomak.app.ui.TarjomakApp
@@ -113,5 +114,17 @@ class MainActivity : ComponentActivity() {
         setIntent(intent)
         pendingShare = ShareImportParser.parse(intent)
         pendingCommand = QuickActionRouter.commandForAction(intent?.action)
+    }
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        // Bounded translation cache is cleared on background/lower-memory pressure.
+        RuntimeMemory.onTrim(level)
+    }
+
+    @Suppress("DEPRECATION")
+    override fun onLowMemory() {
+        super.onLowMemory()
+        RuntimeMemory.onTrim(80)
     }
 }

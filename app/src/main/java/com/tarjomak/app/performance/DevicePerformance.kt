@@ -23,6 +23,7 @@ object DevicePerformance {
             tier = PerformancePolicy.tierFor(ramMb, cores),
             thermalHot = thermalHot,
             batterySaver = batterySaver,
+            lowRamDevice = activityManager?.isLowRamDevice == true,
         )
     }
 }

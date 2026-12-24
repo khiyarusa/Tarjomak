@@ -24,6 +24,7 @@ import androidx.core.content.ContextCompat
 import com.tarjomak.app.MainActivity
 import com.tarjomak.app.R
 import com.tarjomak.app.data.SettingsStore
+import com.tarjomak.app.performance.DevicePerformance
 
 /** Opt-in foreground watcher for new screenshot rows in MediaStore. */
 class ScreenshotWatchService : Service() {
@@ -166,9 +167,10 @@ class ScreenshotWatchService : Service() {
     private fun showBubble(candidate: ImageCandidate) {
         bubble?.dismiss()
         val contentUri = ContentUris.withAppendedId(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, candidate.id)
+        val profile = DevicePerformance.currentProfile(this)
         val overlay = SuggestionBubbleOverlay(
             context = this,
-            reducedMotion = prefs.reducedMotion,
+            reducedMotion = prefs.reducedMotion || profile.lightMode,
             onTranslate = {
                 val openIntent = Intent(this, MainActivity::class.java).apply {
                     action = Intent.ACTION_SEND

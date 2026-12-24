@@ -110,6 +110,12 @@ jobs:
           APK=$(ls app/build/outputs/apk/offline/debug/*.apk | head -1)
           test -n "$APK"
           python3 tools/check_apk_size.py "$APK" 45
+      - name: Stage-76 performance budget gate
+        run: |
+          APK=$(ls app/build/outputs/apk/offline/debug/*.apk | head -1)
+          test -n "$APK"
+          python3 tools/perf_gate.py --self-test
+          python3 tools/perf_gate.py "$APK" --out app/build/reports/perf-stage76.json
       - name: Merged manifest privacy audit
         run: |
           MANIFEST=$(find app/build/intermediates -name AndroidManifest.xml | grep -iE 'merged_manifest|merged_manifests' | grep -i offline | head -1)
@@ -134,6 +140,12 @@ jobs:
         with:
           name: v2-baseline
           path: app/build/reports/v2-baseline.json
+          retention-days: 14
+      - name: Upload stage-76 performance report
+        uses: actions/upload-artifact@v4
+        with:
+          name: perf-stage76
+          path: app/build/reports/perf-stage76.json
           retention-days: 14
       - name: Upload offline debug APK
         uses: actions/upload-artifact@v4
