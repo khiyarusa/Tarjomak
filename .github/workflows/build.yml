@@ -3,7 +3,7 @@ name: Build
 on:
   push:
     paths:
-      - "rust/**"
+      - "rust/tarjomak-ffi/**"
       - "Cargo.toml"
       - "Cargo.lock"
       - "rust-toolchain.toml"

@@ -11,6 +11,7 @@ pub mod pack;
 pub mod pipeline;
 pub mod placeholder;
 pub mod registry;
+pub mod routing;
 pub mod translate;
 
 /// Version of the Kotlin/Rust data contract.
