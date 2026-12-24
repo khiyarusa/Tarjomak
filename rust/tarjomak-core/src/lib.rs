@@ -20,6 +20,7 @@ pub mod pack;
 pub mod pipeline;
 pub mod placeholder;
 pub mod ppocr;
+pub mod providers;
 pub mod quality_mode;
 pub mod registry;
 pub mod rerank;
