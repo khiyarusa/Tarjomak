@@ -43,6 +43,10 @@ class SettingsStore(context: Context) {
         get() = prefs.getBoolean(KEY_BIOMETRIC_LOCK, false)
         set(value) = prefs.edit().putBoolean(KEY_BIOMETRIC_LOCK, value).apply()
 
+    var suggestionEnabled: Boolean
+        get() = prefs.getBoolean(KEY_SUGGESTION_ENABLED, false)
+        set(value) = prefs.edit().putBoolean(KEY_SUGGESTION_ENABLED, value).apply()
+
     fun initialLanguage(): AppLanguage {
         val saved = prefs.getString(KEY_LANGUAGE, null)
         if (saved != null) {
@@ -60,5 +64,6 @@ class SettingsStore(context: Context) {
         const val KEY_HISTORY_ENABLED = "history_enabled"
         const val KEY_SAVE_IMAGES = "save_images_in_history"
         const val KEY_BIOMETRIC_LOCK = "biometric_lock"
+        const val KEY_SUGGESTION_ENABLED = "suggestion_enabled"
     }
 }

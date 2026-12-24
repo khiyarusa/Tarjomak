@@ -163,4 +163,26 @@
     <string name="settings_save_images_desc">پیش‌فرض خاموش است. اگر روشن شود یک نسخه در حافظه خصوصی برنامه می‌ماند.</string>
     <string name="settings_biometric">قفل تاریخچه</string>
     <string name="settings_biometric_desc">قبل از باز کردن تاریخچه قفل صفحه یا زیست‌سنجی دستگاه را بخواه.</string>
+    <string name="watch_notification_title">ترجمک آماده است</string>
+    <string name="watch_notification_body">اسکرین‌شات بگیر تا پیشنهاد ترجمه بدهم</string>
+    <string name="watch_notification_paused">پیشنهاد اسکرین‌شات موقتاً متوقف است</string>
+    <string name="action_pause">توقف موقت</string>
+    <string name="action_resume">ادامه</string>
+    <string name="action_stop">توقف</string>
+    <string name="action_translate">ترجمه</string>
+    <string name="action_dismiss">رد کردن</string>
+    <string name="suggestion_notification_title">این اسکرین‌شات ترجمه شود؟</string>
+    <string name="suggestion_notification_body">برای ترجمه آفلاین روی گوشی لمس کن.</string>
+    <string name="screenshot_health_off">پیشنهاد اسکرین‌شات خاموش است</string>
+    <string name="screenshot_health_active">در حال گوش دادن به اسکرین‌شات‌های تازه</string>
+    <string name="screenshot_health_paused">پیشنهادها متوقف شده‌اند</string>
+    <string name="screenshot_health_permission">برای پیشنهادها دسترسی کامل به تصاویر لازم است</string>
+    <string name="screenshot_health_service">ناظر در حال اجرا نیست</string>
+    <string name="screenshot_enable">روشن کردن پیشنهادها</string>
+    <string name="screenshot_disable">خاموش کردن پیشنهادها</string>
+    <string name="screenshot_oem_xiaomi">شیائومی ممکن است ناظر را متوقف کند: اجرای خودکار را اجازه بده و باتری را بدون محدودیت کن.</string>
+    <string name="screenshot_oem_samsung">سامسونگ ممکن است ناظر را متوقف کند: ترجمک را از بهینه‌سازی باتری خارج کن.</string>
+    <string name="screenshot_oem_huawei">هواوی ممکن است ناظر را متوقف کند: فعالیت پس‌زمینه و اجرای دستی را اجازه بده.</string>
+    <string name="screenshot_oem_other">اگر پیشنهادها قطع شد، ترجمک را در تنظیمات سیستم از بهینه‌سازی باتری خارج کن.</string>
+    <string name="screenshot_open_app_settings">باز کردن تنظیمات برنامه</string>
 </resources>

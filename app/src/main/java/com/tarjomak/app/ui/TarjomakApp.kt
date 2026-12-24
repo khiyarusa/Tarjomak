@@ -1142,14 +1142,7 @@ private fun SettingsScreen(
 
         PackSettingsSection()
 
-        SectionTitle(stringResource(R.string.settings_screenshot_suggestion))
-        Card(shape = RoundedCornerShape(24.dp)) {
-            Text(
-                text = stringResource(R.string.home_suggestion_state_off),
-                style = MaterialTheme.typography.bodyLarge,
-                modifier = Modifier.padding(18.dp),
-            )
-        }
+        ScreenshotSettingsSection()
 
         OutlinedButton(
             onClick = onReplayOnboarding,

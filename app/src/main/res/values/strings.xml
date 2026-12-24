@@ -163,4 +163,26 @@
     <string name="settings_save_images_desc">Off by default. When enabled, a copy is kept in app-private storage.</string>
     <string name="settings_biometric">Lock history</string>
     <string name="settings_biometric_desc">Ask for device screen lock or biometric before opening history.</string>
+    <string name="watch_notification_title">Tarjomak is ready</string>
+    <string name="watch_notification_body">Take a screenshot and I will offer translation</string>
+    <string name="watch_notification_paused">Screenshot suggestions are paused</string>
+    <string name="action_pause">Pause</string>
+    <string name="action_resume">Resume</string>
+    <string name="action_stop">Stop</string>
+    <string name="action_translate">Translate</string>
+    <string name="action_dismiss">Dismiss</string>
+    <string name="suggestion_notification_title">Translate this screenshot?</string>
+    <string name="suggestion_notification_body">Tap to translate on your phone, offline.</string>
+    <string name="screenshot_health_off">Screenshot suggestions are off</string>
+    <string name="screenshot_health_active">Watching for new screenshots</string>
+    <string name="screenshot_health_paused">Suggestions are paused</string>
+    <string name="screenshot_health_permission">Full image access is needed for suggestions</string>
+    <string name="screenshot_health_service">Watcher is not running</string>
+    <string name="screenshot_enable">Enable suggestions</string>
+    <string name="screenshot_disable">Turn off suggestions</string>
+    <string name="screenshot_oem_xiaomi">Xiaomi may stop the watcher: allow autostart and set battery to no restrictions.</string>
+    <string name="screenshot_oem_samsung">Samsung may stop the watcher: exclude Tarjomak from battery optimization.</string>
+    <string name="screenshot_oem_huawei">Huawei may stop the watcher: allow background activity and manual launch.</string>
+    <string name="screenshot_oem_other">If suggestions stop, exclude Tarjomak from battery optimization in system settings.</string>
+    <string name="screenshot_open_app_settings">Open app settings</string>
 </resources>

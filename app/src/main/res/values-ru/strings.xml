@@ -163,4 +163,26 @@
     <string name="settings_save_images_desc">По умолчанию выключено. Если включено, копия хранится в приватной памяти.</string>
     <string name="settings_biometric">Блокировать историю</string>
     <string name="settings_biometric_desc">Запрашивать блокировку экрана или биометрию перед открытием истории.</string>
+    <string name="watch_notification_title">Tarjomak готов</string>
+    <string name="watch_notification_body">Сделайте скриншот — я предложу перевод</string>
+    <string name="watch_notification_paused">Предложения по скриншотам на паузе</string>
+    <string name="action_pause">Пауза</string>
+    <string name="action_resume">Продолжить</string>
+    <string name="action_stop">Остановить</string>
+    <string name="action_translate">Перевести</string>
+    <string name="action_dismiss">Скрыть</string>
+    <string name="suggestion_notification_title">Перевести этот скриншот?</string>
+    <string name="suggestion_notification_body">Нажмите, чтобы перевести на телефоне офлайн.</string>
+    <string name="screenshot_health_off">Предложения по скриншотам выключены</string>
+    <string name="screenshot_health_active">Ожидание новых скриншотов</string>
+    <string name="screenshot_health_paused">Предложения на паузе</string>
+    <string name="screenshot_health_permission">Для предложений нужен полный доступ к изображениям</string>
+    <string name="screenshot_health_service">Наблюдатель не запущен</string>
+    <string name="screenshot_enable">Включить предложения</string>
+    <string name="screenshot_disable">Выключить предложения</string>
+    <string name="screenshot_oem_xiaomi">Xiaomi может останавливать наблюдатель: разрешите автозапуск и снимите ограничения батареи.</string>
+    <string name="screenshot_oem_samsung">Samsung может останавливать наблюдатель: исключите Tarjomak из оптимизации батареи.</string>
+    <string name="screenshot_oem_huawei">Huawei может останавливать наблюдатель: разрешите фоновую активность и ручной запуск.</string>
+    <string name="screenshot_oem_other">Если предложения перестали появляться, исключите Tarjomak из оптимизации батареи в настройках системы.</string>
+    <string name="screenshot_open_app_settings">Открыть настройки приложения</string>
 </resources>
