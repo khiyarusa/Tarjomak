@@ -7,7 +7,7 @@
 
 ## UI/flow regression coverage
 Existing JVM suites cover policies, OCR, packs, privacy, translation, permissions, settings, accessibility; new `VerificationFlowsTest` consolidates onboarding → image bounds/OCR→translation→copy, history CRUD/favorite/undo/export/import, glossary CRUD/conflict, settings search, and TalkBack suggestion→translate→result→copy/share/retranslate. Existing `SuggestionPolicyTest`, `PackManagerTest`, `BatchQueueTest`, `PrivacyTest`, `GlossaryStoreTest`, `HistoryStoreTest`, `SettingsSearchTest`, `FirstSuccessFlowTest` cover suggestion accept/dismiss/never, pack install/rollback, manual import, glossary/history CRUD, settings search and privacy deletion. Physical Touch/TalkBack instrumentation remains device-lab waiver.
-- All 109+ Kotlin unit tests run on Android job; Rust 119+ workspace tests run on Rust job.
+- All **115 Kotlin test annotations** (Android unit job) and **119 Rust tests** (Rust workspace job) run in CI; stage-78 full CI also ran visual/docs/benchmarks and Android/Rust jobs green.
 
 ## OCR / translation benchmark jobs
 - `ci.yml` `benchmarks` job runs:
@@ -36,8 +36,8 @@ Existing JVM suites cover policies, OCR, packs, privacy, translation, permission
 ## Flakiness, speed and cost
 - No retries on gates; matrix `fail-fast: false` with logs/screenshots on failure; 45 min timeout. Quarantine policy: issue + expiry only, none active.
 - Caching: `gradle/actions/setup-gradle@v4`, `Swatinem/rust-cache@v2`; heavy work only on Actions; path filters skip unnecessary Android/Rust jobs while docs/visual run always; matrix build shared once then fan-out.
-- CI runtime and cache hit numbers recorded in PROGRESS evidence for the stage run.
+- Stage-78 evidence: CI run `51540157742` full suite 1m53s (Gradle cache restored successfully + cache hits; Rust cache restored); visual/docs/benchmarks ~6-10s; Matrix run `51543302698` total ~3m27s (build 1m09s, 4 emulators 1m27-1m39s parallel, store-assets 9s); Release run `51543306238` signed RC 1m35s. Recorded in PROGRESS.md.
 
 ## Regression / budgets
-- Stage-70 baseline: debug arm64 30.14 MB; stage-76 actual 30.34 MB (+0.68%, ≤45 MB and ≤+15% gates); visual artifact grew from 180 → 252 → **504** SVGs with 4 font scales; strings 409×3 parity; Rust core tests at least 119; Kotlin unit tests 109+ (all existing + new flow/accessibility tests).
+- Stage-70 baseline: debug arm64 30.14 MB; stage-76/78 actual 30.34 MB (+0.68%, ≤45 MB and ≤+15% gates); visual artifact grew from 180 → 252 → **504** SVGs with 4 font scales; strings 409×3 parity; Rust tests 119; Kotlin test annotations 115 (all existing + new flow/accessibility tests).
 - Full suite includes stages 00–69 suites plus v2 stages 70–78; nothing dropped.
