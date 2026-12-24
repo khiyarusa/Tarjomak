@@ -68,3 +68,20 @@
 
 ## v2 target budgets
 Later stages must meet or explicitly waive with numbers: APK ≤45 MB (gate enforced), no offline network, no regression in 116 Rust + 89 Kotlin tests, fa/ru/en 100% string parity, visual snapshot artifact generated for every stage.
+
+## Final v2 dashboard (Release 2.0.0, stage 79)
+| Metric | Stage-70 baseline | Final 2.0.0 | Gate / note |
+|---|---|---|---|
+| Offline debug arm64 APK (CI) | 30.14 MB (31,599,933 B) | **30.36 MB** (+0.74%) | ≤45 MB, ≤+15% growth (`perf_gate.py`) |
+| Signed offline release arm64 APK (R8+shrink) | — (v1 release prior) | **14.21 MB** (14,898,473 B), SHA-256 `427db731...` | GitHub Release `v2.0.0`, run 51547595821 |
+| Signed offline AAB | — | **21.96 MB** (23,027,150 B), SHA-256 `925aa5d5...` | attached to GitHub Release, jarsigner verified |
+| Kotlin source / tests | 66 files / 8,911 LOC / 89 tests | **82 files / 11,490 LOC / 115 tests** | Android lint+unit+assemble green |
+| Rust core / tests | 35 files / 7,034 LOC / 116 tests | **36 files / 7,234 LOC / 119 tests** | fmt/clippy/test + native arm64 build green |
+| Strings fa/ru/en | 290 × 3 | **409 × 3** | parity + localized formatting/a11y |
+| Visual golden snapshots | 180 SVG | **504 SVG** (21 screens × 3 locales × 2 themes × 4 font scales) | golden diff gate; artifact `visual-snapshots` |
+| Device/API emulator matrix | none | API 26 low-RAM 2 GB en + API 35 en/fa/ru all green | run 51547593860, first-run screenshots + store-assets |
+| Offline network permissions | none | none (INTERNET/ACCESS_NETWORK_STATE/WIFI/AD_ID removed) | merged-manifest audit + release badging |
+| Contrast pairs | — | 48 palette pairs, 0 WCAG AA failures | `tools/contrast_audit.py` |
+| Benchmark fixtures | — | OCR CER/WER 0, translation char-F1/token/numeric 1.0, 126 corpus cases | artifact `benchmark-report` |
+
+Physical-device lab gates remain explicit waivers (weak-phone battery/frame curves, physical TalkBack pass, human adequacy corpus review, physical store screenshots, human beginner timing); see `docs/release-readiness.md` and `docs/212-beginner-acceptance-v2.md`.
