@@ -15,9 +15,6 @@ android {
         versionCode = 2
         versionName = "1.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        ndk {
-            abiFilters += listOf("arm64-v8a")
-        }
     }
 
     val rcStorePath = System.getenv("TARJOMAK_KEYSTORE_PATH")
