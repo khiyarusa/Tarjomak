@@ -17,6 +17,7 @@ pub mod normalize;
 pub mod ocr;
 pub mod online;
 pub mod pack;
+pub mod pack_v2;
 pub mod pipeline;
 pub mod placeholder;
 pub mod ppocr;

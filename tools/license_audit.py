@@ -28,7 +28,7 @@ ALLOWED_GRADLE_LIBS = {
 }
 ALLOWED_CRATES = {
     "tarjomak-core", "tarjomak-ffi", "uniffi", "unicode-normalization",
-    "regex", "serde", "serde_json", "sha2", "aho-corasick", "proptest",
+    "regex", "serde", "serde_json", "sha2", "aho-corasick", "proptest", "ed25519-dalek",
 }
 FORBIDDEN_LICENSE_MARKERS = ("AGPL", "GPL-3", "NONCOMMERCIAL", "NON-COMMERCIAL", "CC-BY-NC")
 FORBIDDEN_DEPS = (
