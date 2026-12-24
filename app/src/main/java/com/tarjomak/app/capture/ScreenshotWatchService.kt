@@ -24,7 +24,6 @@ import androidx.core.content.ContextCompat
 import com.tarjomak.app.MainActivity
 import com.tarjomak.app.R
 import com.tarjomak.app.data.SettingsStore
-import android.app.NotificationManager
 
 /** Opt-in foreground watcher for new screenshot rows in MediaStore. */
 class ScreenshotWatchService : Service() {
