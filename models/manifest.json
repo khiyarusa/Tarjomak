@@ -115,7 +115,8 @@
       "runtimeLicense": "MIT (onnxruntime-android)",
       "modelLicense": "verify-at-integration",
       "evidence": "docs/ocr-persian-spike.md",
-      "adapter": "rust ppocr prep/CTC + ONNX Runtime Android target"
+      "adapter": "rust ppocr prep/CTC + ONNX Runtime Android target",
+      "arabicTuning": "stage-47-ready-gate-pending"
     },
     {
       "id": "tesseract",
@@ -125,14 +126,15 @@
         "cyrillic"
       ],
       "license": "Apache-2.0",
-      "evidence": "docs/ocr-persian-spike.md"
+      "evidence": "docs/ocr-persian-spike.md",
+      "arabicTuning": "stage-47-fallback-tuned-gate-pending"
     }
   ],
   "decisionGates": [
     {
       "id": "fa-image-ocr",
       "status": "blocked",
-      "reason": "stage-07 measured gate not passed; text/clipboard import only",
+      "reason": "stage-07/47 measured gate not passed; text/clipboard import only",
       "evidence": "docs/ocr-persian-spike.md"
     },
     {
