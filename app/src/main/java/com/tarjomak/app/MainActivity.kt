@@ -14,6 +14,7 @@ import com.tarjomak.app.capture.ScreenshotWatchService
 import com.tarjomak.app.data.SettingsStore
 import com.tarjomak.app.importer.ShareImport
 import com.tarjomak.app.quick.AppCommand
+import com.tarjomak.app.performance.DevicePerformance
 import com.tarjomak.app.quick.QuickActionRouter
 import com.tarjomak.app.importer.ShareImportParser
 import com.tarjomak.app.ui.TarjomakApp
@@ -33,6 +34,7 @@ class MainActivity : ComponentActivity() {
             var onboardingDone by remember { mutableStateOf(store.onboardingDone) }
             var direction by remember { mutableStateOf(store.direction) }
             var highContrast by remember { mutableStateOf(store.highContrast) }
+            val performanceProfile = remember { DevicePerformance.currentProfile(applicationContext) }
             LaunchedEffect(pendingCommand) {
                 if (pendingCommand == AppCommand.TOGGLE_SUGGESTIONS) {
                     val next = !store.suggestionEnabled
@@ -51,7 +53,8 @@ class MainActivity : ComponentActivity() {
                     language = it
                     store.language = it
                 },
-                reducedMotion = reducedMotion,
+                reducedMotion = reducedMotion || performanceProfile.lightMode,
+                lightMode = performanceProfile.lightMode,
                 onReducedMotionChange = {
                     reducedMotion = it
                     store.reducedMotion = it

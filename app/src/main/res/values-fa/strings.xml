@@ -271,4 +271,5 @@
     <string name="a11y_block_original">متن اصلی: %1$s</string>
     <string name="a11y_block_translation">ترجمه: %1$s</string>
     <string name="a11y_block_confidence">اطمینان: %1$d درصد</string>
+    <string name="perf_light_mode">حالت سبک فعال · حرکت و اندازه OCR کاهش یافته</string>
 </resources>

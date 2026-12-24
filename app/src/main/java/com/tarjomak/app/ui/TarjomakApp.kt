@@ -111,6 +111,7 @@ import com.tarjomak.app.ui.result.ResultBlockUi
 import com.tarjomak.app.ui.result.ResultData
 import com.tarjomak.app.ui.result.ResultScreen
 import com.tarjomak.app.ui.navigation.AppDestination
+import com.tarjomak.app.ui.theme.LocalLightMode
 import com.tarjomak.app.ui.theme.LocalReducedMotion
 import com.tarjomak.app.ui.theme.TarjomakTheme
 import com.tarjomak.app.ui.theme.motionDuration
@@ -132,6 +133,7 @@ fun TarjomakApp(
     onDirectionChange: (TranslationDirection) -> Unit = {},
     highContrast: Boolean = false,
     onHighContrastChange: (Boolean) -> Unit = {},
+    lightMode: Boolean = false,
     externalImport: ShareImport? = null,
     onExternalImportConsumed: () -> Unit = {},
     command: AppCommand = AppCommand.NONE,
@@ -142,6 +144,7 @@ fun TarjomakApp(
             darkTheme = androidx.compose.foundation.isSystemInDarkTheme(),
             highContrast = highContrast,
             reducedMotion = reducedMotion,
+            lightMode = lightMode,
         ) {
             if (!onboardingDone) {
                 OnboardingScreen(onDone = onOnboardingDone)
@@ -350,6 +353,7 @@ private fun HomeScreen(
     onCommandConsumed: () -> Unit,
 ) {
     val reduced = LocalReducedMotion.current
+    val lightMode = LocalLightMode.current
     val palette = MaterialTheme.colorScheme
     val context = LocalContext.current
     var importState by remember { mutableStateOf<ImportUiState>(ImportUiState.Idle) }
@@ -781,6 +785,14 @@ private fun HomeScreen(
             color = palette.onSurfaceVariant,
             modifier = Modifier.padding(bottom = 8.dp),
         )
+        if (lightMode) {
+            Text(
+                text = stringResource(R.string.perf_light_mode),
+                style = MaterialTheme.typography.labelSmall,
+                color = palette.primary,
+                modifier = Modifier.padding(bottom = 8.dp),
+            )
+        }
         if (reduced) {
             // Static header path already avoids ambient motion; no extra work.
             Spacer(Modifier.height(0.dp))

@@ -90,6 +90,11 @@ jobs:
         run: chmod +x gradlew
       - name: Lint, unit tests and assemble offline debug
         run: ./gradlew :app:lintOfflineDebug :app:testOfflineDebugUnitTest :app:assembleOfflineDebug --no-daemon --stacktrace
+      - name: APK size gate
+        run: |
+          APK=$(ls app/build/outputs/apk/offline/debug/*.apk | head -1)
+          test -n "$APK"
+          python3 tools/check_apk_size.py "$APK" 45
       - name: Merged manifest privacy audit
         run: |
           MANIFEST=$(find app/build/intermediates -name AndroidManifest.xml | grep -iE 'merged_manifest|merged_manifests' | grep -i offline | head -1)

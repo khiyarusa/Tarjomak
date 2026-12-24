@@ -1,0 +1,8 @@
+Lcom/tarjomak/app/MainActivity;
+Lcom/tarjomak/app/ui/TarjomakAppKt;
+Lcom/tarjomak/app/ui/AppLanguage;
+Lcom/tarjomak/app/ocr/MlKitLatinEngine;
+Lcom/tarjomak/app/translate/EnFaTranslator;
+Lcom/tarjomak/app/translate/FaEnTranslator;
+Lcom/tarjomak/app/translate/TranslationPipeline;
+Lcom/tarjomak/app/pack/PackManager;

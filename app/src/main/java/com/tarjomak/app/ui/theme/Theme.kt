@@ -29,6 +29,7 @@ val VazirmatnFamily = FontFamily(
 
 val LocalReducedMotion = compositionLocalOf { false }
 val LocalHighContrast = compositionLocalOf { false }
+val LocalLightMode = compositionLocalOf { false }
 
 private fun TarjomakPalette.toColorScheme(): ColorScheme {
     val light = background == TarjomakPalettes.Light.background ||
@@ -77,6 +78,7 @@ fun TarjomakTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     highContrast: Boolean = false,
     reducedMotion: Boolean = false,
+    lightMode: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val palette = when {
@@ -88,6 +90,7 @@ fun TarjomakTheme(
     CompositionLocalProvider(
         LocalReducedMotion provides reducedMotion,
         LocalHighContrast provides highContrast,
+        LocalLightMode provides lightMode,
     ) {
         MaterialTheme(
             colorScheme = palette.toColorScheme(),
