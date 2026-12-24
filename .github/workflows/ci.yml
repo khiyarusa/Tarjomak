@@ -171,12 +171,15 @@ jobs:
           python3 tools/translation_eval.py
           python3 tools/corpus_gate.py --validate-manifest --manifest corpus/quality_manifest.json
           python3 tools/benchmark_report.py --out build/reports/benchmark-report.json --summary-out build/reports/benchmark-summary.md
+          python3 tools/beginner_acceptance.py --out build/reports/beginner-acceptance.json
           cat build/reports/benchmark-summary.md >> "$GITHUB_STEP_SUMMARY"
       - name: Upload benchmark report
         uses: actions/upload-artifact@v4
         with:
           name: benchmark-report
-          path: build/reports/benchmark-report.json
+          path: |
+            build/reports/benchmark-report.json
+            build/reports/beginner-acceptance.json
           retention-days: 14
 
   visual:

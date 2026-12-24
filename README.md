@@ -1,28 +1,21 @@
 # Tarjomak — ترجمک
 
-**Offline screenshot translator for Android.** Take a screenshot with English text, tap the friendly suggestion bubble, read Persian on the same image — fully on-device, no account, no server, no per-use cost.
+**Offline screenshot translator for Android.** Take a screenshot with English text, tap the friendly suggestion bubble, read Persian on the same image — fully on-device, no account, no server, no per-use cost. Persian RTL is primary; Russian and English are complete first-class locales.
 
-ترجمک اسکرین‌شات انگلیسی رو روی خود گوشی به فارسی ترجمه می‌کنه؛ آفلاین، خصوصی و سریع. جهت فارسی به انگلیسی هم پشتیبانی می‌شه.
+## Highlights (2.0.0)
+- Calm Home with one primary screenshot action, optional text/paste tools and manual crop/batch.
+- Opt-in screenshot suggestions: DND/focus-aware bubble with timer, swipe dismiss, Pause today, Never.
+- Result reader: overlay cards, slider, hold-to-peek, stacked/side-by-side text with synced highlight, find, copy/share/print, OCR edit/retranslate/undo, save to history.
+- History (opt-in) with day grouping, filters, favorites, export, storage meter, prune and undo; personal glossary with search/filter, per-pair terms, conflict resolution, import/export.
+- Searchable grouped settings, offline Help guides, privacy center, high-contrast/reduced-motion/light mode, optional haptics off by default.
+- OCR: bundled Latin ML Kit ready; preprocessing/confidence policy; Persian/Cyrillic image OCR honestly gated; text/clipboard path works.
+- Translation: offline phrase-table demo engine for en↔fa with placeholder/glossary/pivot pipeline and pack verify/install/rollback plumbing; optional online providers BYOK with Android Keystore storage.
+- Rust core + Kotlin/Jetpack Compose lively UI. Main offline build declares **no INTERNET permission**, no analytics/ads/trackers.
 
-## Highlights
-- Screenshot suggestion bubble (opt-in) + share/import/clipboard paths with zero broad permissions
-- On-device OCR + Bergamot offline translation (en↔fa packs)
-- Persian cards overlaid on the original layout, before/after slider, tap-a-block detail
-- Rust core + Kotlin/Jetpack Compose lively UI, Persian RTL primary + Russian + English
-- Main offline build declares **no INTERNET permission**
-
-## Status
-1.0.0 release line complete through stages 00–69 (see `PROGRESS.md`); offline build targets arm64 with no INTERNET permission. Real MPL-2.0 Bergamot model packs are imported/bundled separately; device-lab macrobenchmarks and human corpus review remain explicit release gates documented in `PROGRESS.md`.
+## Honest status
+2.0.0 is complete through stages 70–79 (see `PROGRESS.md`). Real MPL-2.0 Bergamot weights are **not bundled/committed**; offline translation currently uses the deterministic phrase-table demo engine and pack infrastructure is ready for signed packs. Physical-device checks (weak-phone macrobenchmarks/battery, TalkBack device pass, human adequacy corpus review, physical store screenshots) remain explicit release-lab gates documented in `PROGRESS.md` and `docs/release-notes-2.0.0.md`.
 
 ## Docs
-Start with `docs/00-product-vision.md`, then `docs/01-requirements.md` and `AGENTS.md`.
+Start with `docs/00-product-vision.md`, then `docs/01-requirements.md`, `docs/release-notes-2.0.0.md`, and `AGENTS.md`. Architecture/ADR notes for v2: `docs/203-v2-simplification-adr.md`, `docs/204-design-system-v2.md`, `docs/209-lightness-battery-v2.md`, `docs/210-accessibility-localization-v2.md`, `docs/211-ci-device-matrix-v2.md`.
 
-
-Languages: Persian (primary, RTL), Russian, English — UI and translation directions en↔fa, en↔ru, fa↔ru (two-step via English, labeled).
-
-## Deepened plan
-All languages via registry: bundled offline, downloadable, large-model quality, optional online BYOK. Docs 40–52; stages 00–69.
-
----
-
-<sub>Creator: Amin · Telegram @mozrd</sub>
+Languages: Persian (primary, RTL), Russian, English.

@@ -115,7 +115,6 @@ fun SettingsV2Screen(
         stringResource(R.string.settings_section_about),
         stringResource(R.string.settings_about),
         stringResource(R.string.settings_about_licenses),
-        stringResource(R.string.about_creator),
     )
     val anySectionVisible = showLanguages || showAccessibility || showScreenshot || showStorage ||
         showPrivacy || showTranslation || showAdvanced || showAbout
