@@ -67,6 +67,8 @@ jobs:
           python3 tools/verify_rc.py --self-test
           python3 tools/listing_check.py --self-test
           python3 tools/listing_check.py
+          python3 tools/post_release_check.py --self-test
+          python3 tools/post_release_check.py
 
   rust:
     needs: changes
