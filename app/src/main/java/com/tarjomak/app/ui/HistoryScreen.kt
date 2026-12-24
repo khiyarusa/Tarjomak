@@ -45,6 +45,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -53,6 +54,7 @@ import com.tarjomak.app.R
 import com.tarjomak.app.data.HistoryItem
 import com.tarjomak.app.data.HistoryStore
 import com.tarjomak.app.data.SettingsStore
+import com.tarjomak.app.ui.accessibility.LocalizedFormatting
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -66,6 +68,7 @@ fun HistoryScreen() {
     val scope = rememberCoroutineScope()
     val prefs = remember { SettingsStore(context) }
     val store = remember { HistoryStore(context) }
+    val localeTag = LocalConfiguration.current.locales[0].language
     var enabled by remember { mutableStateOf(prefs.historyEnabled) }
     var locked by remember { mutableStateOf(prefs.historyEnabled && prefs.biometricLock) }
     val keyguard = context.getSystemService(KeyguardManager::class.java)
@@ -169,7 +172,12 @@ fun HistoryScreen() {
     val items = remember(revision, query, favoritesOnly, directionFilter) {
         store.search(query, favoritesOnly, directionFilter)
     }
-    val storageText = remember(revision) { Formatter.formatShortFileSize(context, store.sizeBytes()) }
+    val storageText = remember(revision, localeTag) {
+        LocalizedFormatting.localizeDigits(
+            Formatter.formatShortFileSize(context, store.sizeBytes()),
+            localeTag,
+        )
+    }
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         if (uri != null) {
             scope.launch {
@@ -318,7 +326,7 @@ fun HistoryScreen() {
                 val label = when (day) {
                     todayKey -> stringResource(R.string.history_group_today)
                     yesterdayKey -> stringResource(R.string.history_group_yesterday)
-                    else -> day
+                    else -> LocalizedFormatting.formatDate(dayItems.first().createdAt, localeTag)
                 }
                 Text(
                     text = label,

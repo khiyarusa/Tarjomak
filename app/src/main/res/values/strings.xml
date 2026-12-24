@@ -105,7 +105,7 @@
     <string name="result_title">Translation result</string>
     <string name="result_original_label">Original</string>
     <string name="result_translation_label">Translation</string>
-    <string name="result_confidence">Confidence: %1$d%%</string>
+    <string name="result_confidence">Confidence: %1$s%%</string>
     <string name="result_low_confidence">Low confidence</string>
     <string name="result_needs_review">Needs review — original kept available</string>
     <string name="result_back">Back</string>
@@ -270,7 +270,7 @@
     <string name="settings_high_contrast_desc">Use stronger foreground and background contrast.</string>
     <string name="a11y_block_original">Original: %1$s</string>
     <string name="a11y_block_translation">Translation: %1$s</string>
-    <string name="a11y_block_confidence">Confidence: %1$d percent</string>
+    <string name="a11y_block_confidence">Confidence: %1$s percent</string>
     <string name="perf_light_mode">Light mode active · reduced motion and OCR size</string>
     <string name="recovery_resuming">Resuming the interrupted translation…</string>
     <string name="recovery_failed">Could not resume the interrupted image. Pick it again.</string>
@@ -395,7 +395,7 @@
     <string name="glossary_direction_fa_en">Persian → English</string>
     <string name="glossary_filter_all">All</string>
     <string name="glossary_active_chip">Applied automatically</string>
-    <string name="glossary_active_count">%1$d active terms</string>
+    <string name="glossary_active_count">%1$s active terms</string>
     <string name="glossary_conflict_title">Term already exists</string>
     <string name="glossary_conflict_body">Existing: %1$s → %2$s. New: %3$s → %4$s.</string>
     <string name="glossary_conflict_keep">Keep existing</string>
@@ -405,4 +405,8 @@
     <string name="settings_section_privacy">Privacy and history</string>
     <string name="settings_section_advanced">Advanced</string>
     <string name="settings_section_about">About</string>
+    <string name="a11y_block_description">%1$s. %2$s. %3$s</string>
+    <string name="a11y_suggestion_actions">%1$s. Tap to translate, swipe to dismiss, long-press to pause today.</string>
+    <string name="settings_haptics">Haptic feedback</string>
+    <string name="settings_haptics_desc">Subtle vibration when a slider snaps to a detent. Off by default.</string>
 </resources>

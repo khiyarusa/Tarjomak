@@ -54,6 +54,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -73,14 +74,19 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
@@ -93,6 +99,8 @@ import com.tarjomak.app.translate.FaEnTranslator
 import com.tarjomak.app.translate.TranslationDirection
 import com.tarjomak.app.translate.Translator
 import com.tarjomak.app.ui.accessibility.AccessibilityPolicy
+import com.tarjomak.app.ui.accessibility.BidiDirection
+import com.tarjomak.app.ui.accessibility.LocalizedFormatting
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -121,6 +129,7 @@ private fun ReaderSideCard(
     text: String,
     highlighted: Boolean,
     fontScale: Float,
+    direction: LayoutDirection,
     modifier: Modifier = Modifier,
     bold: Boolean = false,
     onClick: () -> Unit,
@@ -139,17 +148,78 @@ private fun ReaderSideCard(
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.primary,
             )
-            SelectionContainer {
-                Text(
-                    text = text,
-                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp * fontScale),
-                    fontWeight = if (bold) FontWeight.SemiBold else FontWeight.Normal,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
+            CompositionLocalProvider(LocalLayoutDirection provides direction) {
+                SelectionContainer {
+                    Text(
+                        text = text,
+                        style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp * fontScale),
+                        fontWeight = if (bold) FontWeight.SemiBold else FontWeight.Normal,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
             }
         }
     }
 }
+
+@Composable
+private fun localizedBlockDescription(block: ResultBlockUi, localeTag: String): String {
+    val percent = LocalizedFormatting.formatNumber(
+        AccessibilityPolicy.confidencePercent(block.confidence).toLong(),
+        localeTag,
+    )
+    return stringResource(
+        R.string.a11y_block_description,
+        stringResource(R.string.a11y_block_original, block.original),
+        stringResource(R.string.a11y_block_translation, block.translated),
+        stringResource(R.string.a11y_block_confidence, percent),
+    )
+}
+
+private fun blockAccessibilityActions(
+    block: ResultBlockUi,
+    context: Context,
+    blocks: List<ResultBlockUi>,
+    translator: Translator,
+    direction: TranslationDirection,
+    editHistory: EditHistory,
+    onBlocksChanged: (List<ResultBlockUi>) -> Unit,
+    copyLabel: String,
+    shareLabel: String,
+    retranslateLabel: String,
+): List<CustomAccessibilityAction> = listOf(
+    CustomAccessibilityAction(copyLabel) {
+        val clipboard = context.getSystemService(ClipboardManager::class.java)
+        clipboard?.setPrimaryClip(ClipData.newPlainText("Tarjomak translation", block.translated))
+        true
+    },
+    CustomAccessibilityAction(shareLabel) {
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_TEXT, "${block.original}\n\n${block.translated}")
+        }
+        context.startActivity(Intent.createChooser(intent, context.getString(R.string.text_share)))
+        true
+    },
+    CustomAccessibilityAction(retranslateLabel) {
+        when (val outcome = translator.translate(block.original, direction)) {
+            is com.tarjomak.app.translate.TranslationOutcome.Success -> {
+                editHistory.push(blocks)
+                onBlocksChanged(
+                    blocks.map {
+                        if (it.id == block.id) {
+                            it.copy(translated = outcome.translatedText, needsReview = outcome.needsReview)
+                        } else {
+                            it
+                        }
+                    },
+                )
+                true
+            }
+            is com.tarjomak.app.translate.TranslationOutcome.Failure -> false
+        }
+    },
+)
 
 private enum class ResultMode(@StringRes val labelRes: Int) {
     OVERLAY(R.string.result_mode_overlay),
@@ -180,6 +250,20 @@ fun ResultScreen(result: ResultData, onClose: () -> Unit) {
     var sheetCopied by remember { mutableStateOf(false) }
     var sheetSaved by remember { mutableStateOf(false) }
     val prefs = remember { SettingsStore(context) }
+    val localeTag = LocalConfiguration.current.locales[0].language
+    val sourceDirection = if (LocalizedFormatting.directionForLanguage(result.direction.sourceLang) == BidiDirection.RTL) {
+        LayoutDirection.Rtl
+    } else {
+        LayoutDirection.Ltr
+    }
+    val targetDirection = if (LocalizedFormatting.directionForLanguage(result.direction.targetLang) == BidiDirection.RTL) {
+        LayoutDirection.Rtl
+    } else {
+        LayoutDirection.Ltr
+    }
+    val copyActionLabel = stringResource(R.string.result_copy_translation)
+    val shareActionLabel = stringResource(R.string.text_share)
+    val retranslateActionLabel = stringResource(R.string.result_retranslate)
     var fontScale by remember { mutableFloatStateOf(prefs.resultFontScale) }
     var readerSideBySide by remember { mutableStateOf(prefs.resultSideBySide) }
     var readerQuery by remember { mutableStateOf("") }
@@ -200,7 +284,9 @@ fun ResultScreen(result: ResultData, onClose: () -> Unit) {
             else -> -1
         }
         if (detent >= 0 && detent != lastDetent) {
-            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+            if (prefs.hapticsEnabled) {
+                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+            }
             lastDetent = detent
         }
     }
@@ -447,6 +533,7 @@ fun ResultScreen(result: ResultData, onClose: () -> Unit) {
                                 text = block.original,
                                 highlighted = highlighted,
                                 fontScale = fontScale,
+                                direction = sourceDirection,
                                 modifier = Modifier.weight(1f),
                                 onClick = { selected = block },
                             )
@@ -455,21 +542,32 @@ fun ResultScreen(result: ResultData, onClose: () -> Unit) {
                                 text = block.translated,
                                 highlighted = highlighted,
                                 fontScale = fontScale,
+                                direction = targetDirection,
                                 bold = true,
                                 modifier = Modifier.weight(1f),
                                 onClick = { selected = block },
                             )
                         }
                     } else {
+                        val description = localizedBlockDescription(block, localeTag)
+                        val blockActions = blockAccessibilityActions(
+                            block = block,
+                            context = context,
+                            blocks = blocks,
+                            translator = translator,
+                            direction = result.direction,
+                            editHistory = editHistory,
+                            onBlocksChanged = { updated -> blocks = updated },
+                            copyLabel = copyActionLabel,
+                            shareLabel = shareActionLabel,
+                            retranslateLabel = retranslateActionLabel,
+                        )
                         Card(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .semantics {
-                                    contentDescription = AccessibilityPolicy.blockingDescription(
-                                        block.original,
-                                        block.translated,
-                                        AccessibilityPolicy.confidencePercent(block.confidence),
-                                    )
+                                    contentDescription = description
+                                    customActions = blockActions
                                 }
                                 .clickable { selected = block },
                             shape = RoundedCornerShape(18.dp),
@@ -488,12 +586,14 @@ fun ResultScreen(result: ResultData, onClose: () -> Unit) {
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.primary,
                                 )
-                                SelectionContainer {
-                                    Text(
-                                        text = block.original,
-                                        style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp * fontScale),
-                                        color = MaterialTheme.colorScheme.onSurface,
-                                    )
+                                CompositionLocalProvider(LocalLayoutDirection provides sourceDirection) {
+                                    SelectionContainer {
+                                        Text(
+                                            text = block.original,
+                                            style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp * fontScale),
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                        )
+                                    }
                                 }
                                 Spacer(Modifier.height(4.dp))
                                 Text(
@@ -501,13 +601,15 @@ fun ResultScreen(result: ResultData, onClose: () -> Unit) {
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.primary,
                                 )
-                                SelectionContainer {
-                                    Text(
-                                        text = block.translated,
-                                        style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp * fontScale),
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = MaterialTheme.colorScheme.onSurface,
-                                    )
+                                CompositionLocalProvider(LocalLayoutDirection provides targetDirection) {
+                                    SelectionContainer {
+                                        Text(
+                                            text = block.translated,
+                                            style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp * fontScale),
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                        )
+                                    }
                                 }
                                 if (block.needsReview) {
                                     Text(
@@ -591,17 +693,27 @@ fun ResultScreen(result: ResultData, onClose: () -> Unit) {
                                 val cardOffsetY = imageBoxHeight * block.box.y
                                 val cardWidth = (imageBoxWidth * block.box.width).coerceAtLeast(52.dp)
                                 val cardHeight = (imageBoxHeight * block.box.height).coerceAtLeast(30.dp)
+                                val description = localizedBlockDescription(block, localeTag)
+                                val blockActions = blockAccessibilityActions(
+                                    block = block,
+                                    context = context,
+                                    blocks = blocks,
+                                    translator = translator,
+                                    direction = result.direction,
+                                    editHistory = editHistory,
+                                    onBlocksChanged = { updated -> blocks = updated },
+                                    copyLabel = copyActionLabel,
+                                    shareLabel = shareActionLabel,
+                                    retranslateLabel = retranslateActionLabel,
+                                )
                                 Surface(
                                     modifier = Modifier
                                         .offset(x = cardOffsetX, y = cardOffsetY)
                                         .width(cardWidth)
                                         .heightIn(min = cardHeight)
                                         .semantics {
-                                            contentDescription = AccessibilityPolicy.blockingDescription(
-                                                block.original,
-                                                block.translated,
-                                                AccessibilityPolicy.confidencePercent(block.confidence),
-                                            )
+                                            contentDescription = description
+                                            customActions = blockActions
                                         }
                                         .then(if (peek) Modifier else Modifier.clickable { selected = block }),
                                     shape = RoundedCornerShape(8.dp),
@@ -613,14 +725,16 @@ fun ResultScreen(result: ResultData, onClose: () -> Unit) {
                                         null
                                     },
                                 ) {
-                                    Text(
-                                        text = block.translated,
-                                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp * fontScale),
-                                        color = MaterialTheme.colorScheme.onSurface,
-                                        maxLines = 4,
-                                        overflow = TextOverflow.Ellipsis,
-                                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 3.dp),
-                                    )
+                                    CompositionLocalProvider(LocalLayoutDirection provides targetDirection) {
+                                        Text(
+                                            text = block.translated,
+                                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp * fontScale),
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                            maxLines = 4,
+                                            overflow = TextOverflow.Ellipsis,
+                                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 3.dp),
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -720,11 +834,13 @@ fun ResultScreen(result: ResultData, onClose: () -> Unit) {
                         }
                     }
                 } else {
-                    Text(
-                        text = block.original,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
+                    CompositionLocalProvider(LocalLayoutDirection provides sourceDirection) {
+                        Text(
+                            text = block.original,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         TextButton(onClick = {
                             editText = block.original
@@ -770,12 +886,14 @@ fun ResultScreen(result: ResultData, onClose: () -> Unit) {
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.primary,
                 )
-                Text(
-                    text = block.translated,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
+                CompositionLocalProvider(LocalLayoutDirection provides targetDirection) {
+                    Text(
+                        text = block.translated,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     TextButton(onClick = {
                         val clipboard = context.getSystemService(ClipboardManager::class.java)
@@ -826,9 +944,10 @@ fun ResultScreen(result: ResultData, onClose: () -> Unit) {
                     )
                 }
                 Spacer(Modifier.height(2.dp))
-                val percent = (block.confidence.coerceIn(0f, 1f) * 100).toInt()
+                val percent = AccessibilityPolicy.confidencePercent(block.confidence)
+                val localizedPercent = LocalizedFormatting.formatNumber(percent.toLong(), localeTag)
                 Text(
-                    text = stringResource(R.string.result_confidence, percent),
+                    text = stringResource(R.string.result_confidence, localizedPercent),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

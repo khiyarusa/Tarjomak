@@ -55,6 +55,10 @@ class SettingsStore(context: Context) {
         get() = prefs.getBoolean(KEY_RESPECT_DND, true)
         set(value) = prefs.edit().putBoolean(KEY_RESPECT_DND, value).apply()
 
+    var hapticsEnabled: Boolean
+        get() = prefs.getBoolean(KEY_HAPTICS, false)
+        set(value) = prefs.edit().putBoolean(KEY_HAPTICS, value).apply()
+
     var resultFontScale: Float
         get() = prefs.getFloat(KEY_RESULT_FONT_SCALE, 1f).coerceIn(0.85f, 1.35f)
         set(value) = prefs.edit().putFloat(KEY_RESULT_FONT_SCALE, value.coerceIn(0.85f, 1.35f)).apply()
@@ -110,6 +114,7 @@ class SettingsStore(context: Context) {
         const val KEY_SUGGESTION_ENABLED = "suggestion_enabled"
         const val KEY_HIGH_CONTRAST = "high_contrast"
         const val KEY_RESPECT_DND = "respect_dnd"
+        const val KEY_HAPTICS = "haptics_enabled"
         const val KEY_RESULT_FONT_SCALE = "result_font_scale"
         const val KEY_RESULT_SIDE_BY_SIDE = "result_side_by_side"
         const val KEY_BUBBLE_OVERLAY = "bubble_overlay_enabled"

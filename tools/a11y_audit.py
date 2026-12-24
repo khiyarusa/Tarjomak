@@ -45,6 +45,9 @@ def audit() -> list[str]:
         "app/src/main/res/font/vazirmatn.ttf",
         "app/src/main/assets/licenses/Vazirmatn-OFL.txt",
         "app/src/main/java/com/tarjomak/app/ui/accessibility/AccessibilityPolicy.kt",
+        "app/src/main/java/com/tarjomak/app/ui/accessibility/LocalizedFormatting.kt",
+        "app/src/main/java/com/tarjomak/app/ui/accessibility/TalkBackFlow.kt",
+        "docs/contrast-audit-v2.md",
         "app/src/main/java/com/tarjomak/app/ui/theme/Theme.kt",
         "app/src/main/java/com/tarjomak/app/ui/result/ResultScreen.kt",
         "app/src/main/java/com/tarjomak/app/capture/SuggestionBubbleOverlay.kt",
@@ -58,14 +61,27 @@ def audit() -> list[str]:
         if needle not in policy:
             errors.append(f"AccessibilityPolicy missing {needle}")
     result_screen = (ROOT / "app/src/main/java/com/tarjomak/app/ui/result/ResultScreen.kt").read_text(encoding="utf-8")
-    if "contentDescription = AccessibilityPolicy.blockingDescription" not in result_screen:
-        errors.append("ResultScreen missing TalkBack card descriptions")
+    for needle in (
+        "localizedBlockDescription(block",
+        "a11y_block_description",
+        "customActions = blockActions",
+        "LocalLayoutDirection provides sourceDirection",
+        "LocalLayoutDirection provides targetDirection",
+        "LocalizedFormatting.formatNumber",
+    ):
+        if needle not in result_screen:
+            errors.append(f"ResultScreen missing accessibility hook: {needle}")
     theme = (ROOT / "app/src/main/java/com/tarjomak/app/ui/theme/Theme.kt").read_text(encoding="utf-8")
     if "LocalReducedMotion" not in theme or "LocalHighContrast" not in theme:
         errors.append("Theme missing reduced-motion/high-contrast locals")
     bubble = (ROOT / "app/src/main/java/com/tarjomak/app/capture/SuggestionBubbleOverlay.kt").read_text(encoding="utf-8")
-    if "reducedMotion" not in bubble:
-        errors.append("Bubble overlay missing reduced-motion handling")
+    for needle in ("reducedMotion", "contentDescription", "accessibilityLiveRegion", "minimumHeight = (48 * density)"):
+        if needle not in bubble:
+            errors.append(f"Bubble overlay missing accessibility hook: {needle}")
+    strings_text = (ROOT / "app/src/main/res/values/strings.xml").read_text(encoding="utf-8")
+    for needle in ("a11y_block_description", "a11y_block_original", "a11y_block_translation", "a11y_block_confidence", "a11y_suggestion_actions"):
+        if needle not in strings_text:
+            errors.append(f"strings missing localized accessibility key: {needle}")
     # No hardcoded English-only user strings in core screens (heuristic).
     for rel in ["app/src/main/java/com/tarjomak/app/ui/HistoryScreen.kt", "app/src/main/java/com/tarjomak/app/ui/GlossaryScreen.kt"]:
         text = (ROOT / rel).read_text(encoding="utf-8")

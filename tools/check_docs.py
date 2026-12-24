@@ -21,7 +21,7 @@ if len(skills)!=28: errors.append(f'expected 28 skills, got {len(skills)}')
 if errors:
     print('\n'.join(errors)); sys.exit(1)
 import subprocess
-for tool in ('a11y_audit.py', 'bundle_check.py', 'release_readiness_check.py', 'ocr_benchmark.py', 'translation_eval.py', 'perf_gate.py'):
+for tool in ('a11y_audit.py', 'bundle_check.py', 'release_readiness_check.py', 'ocr_benchmark.py', 'translation_eval.py', 'perf_gate.py', 'contrast_audit.py'):
     result = subprocess.run([sys.executable, str(os.path.join(root, 'tools', tool))], capture_output=True, text=True)
     if result.returncode != 0:
         print(result.stdout)

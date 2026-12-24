@@ -60,6 +60,7 @@ fun SettingsV2Screen(
     var historyEnabled by remember { mutableStateOf(store.historyEnabled) }
     var saveImages by remember { mutableStateOf(store.saveImagesInHistory) }
     var biometricLock by remember { mutableStateOf(store.biometricLock) }
+    var hapticsEnabled by remember { mutableStateOf(store.hapticsEnabled) }
 
     if (helpOpen) {
         HelpScreen(onClose = { helpOpen = false })
@@ -79,6 +80,8 @@ fun SettingsV2Screen(
         stringResource(R.string.settings_reduced_motion),
         stringResource(R.string.settings_high_contrast),
         stringResource(R.string.settings_motion),
+        stringResource(R.string.settings_haptics),
+        stringResource(R.string.settings_haptics_desc),
     )
     val showScreenshot = show(
         stringResource(R.string.settings_screenshot_suggestion),
@@ -197,6 +200,15 @@ fun SettingsV2Screen(
                         checked = highContrast,
                         onCheckedChange = onHighContrastChange,
                     )
+                    ToggleRow(
+                        title = stringResource(R.string.settings_haptics),
+                        description = stringResource(R.string.settings_haptics_desc),
+                        checked = hapticsEnabled,
+                        onCheckedChange = {
+                            hapticsEnabled = it
+                            store.hapticsEnabled = it
+                        },
+                    )
                 }
             }
         }
@@ -310,6 +322,7 @@ fun SettingsV2Screen(
                 historyEnabled = false
                 saveImages = false
                 biometricLock = false
+                hapticsEnabled = false
                 onReducedMotionChange(false)
                 onHighContrastChange(false)
                 message = context.getString(R.string.settings_reset_done)

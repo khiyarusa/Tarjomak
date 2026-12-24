@@ -134,7 +134,7 @@ def generate(out_dir: pathlib.Path) -> dict:
     for screen_id, title_key, body_keys in SCREENS:
         for locale in ("fa", "ru", "en"):
             for theme in ("light", "dark"):
-                for font_scale in (1.0, 1.3):
+                for font_scale in (1.0, 1.3, 1.6, 2.0):
                     title = strings[locale].get(title_key, title_key)
                     lines = [strings[locale].get(key, key) for key in body_keys]
                     svg = render_svg(screen_id, title, lines, locale, theme, font_scale, palettes[theme])
@@ -147,7 +147,7 @@ def generate(out_dir: pathlib.Path) -> dict:
         "screens": len(SCREENS),
         "locales": ["fa", "ru", "en"],
         "themes": ["light", "dark"],
-        "fontScales": [1.0, 1.3],
+        "fontScales": [1.0, 1.3, 1.6, 2.0],
         "viewport": "360x640 small-phone",
         "artifacts": count,
     }

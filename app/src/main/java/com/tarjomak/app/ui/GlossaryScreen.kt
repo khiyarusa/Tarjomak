@@ -47,6 +47,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -56,6 +57,7 @@ import com.tarjomak.app.data.GlossaryEntry
 import com.tarjomak.app.data.GlossaryImportResult
 import com.tarjomak.app.data.GlossaryMutationResult
 import com.tarjomak.app.data.GlossaryStore
+import com.tarjomak.app.ui.accessibility.LocalizedFormatting
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -72,6 +74,7 @@ private data class PendingConflict(
 @Composable
 fun GlossaryScreen() {
     val context = LocalContext.current
+    val localeTag = LocalConfiguration.current.locales[0].language
     val store = remember { GlossaryStore(context) }
     var revision by remember { mutableIntStateOf(0) }
     var query by remember { mutableStateOf("") }
@@ -182,7 +185,10 @@ fun GlossaryScreen() {
             )
         }
         Text(
-            text = stringResource(R.string.glossary_active_count, allEntries.size),
+            text = stringResource(
+                R.string.glossary_active_count,
+                LocalizedFormatting.formatNumber(allEntries.size.toLong(), localeTag),
+            ),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

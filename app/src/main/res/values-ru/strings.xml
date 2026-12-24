@@ -105,7 +105,7 @@
     <string name="result_title">Результат перевода</string>
     <string name="result_original_label">Оригинал</string>
     <string name="result_translation_label">Перевод</string>
-    <string name="result_confidence">Уверенность: %1$d%%</string>
+    <string name="result_confidence">Уверенность: %1$s%%</string>
     <string name="result_low_confidence">Низкая уверенность</string>
     <string name="result_needs_review">Нужна проверка — оригинал остаётся доступен</string>
     <string name="result_back">Назад</string>
@@ -270,7 +270,7 @@
     <string name="settings_high_contrast_desc">Использовать более сильный контраст текста и фона.</string>
     <string name="a11y_block_original">Оригинал: %1$s</string>
     <string name="a11y_block_translation">Перевод: %1$s</string>
-    <string name="a11y_block_confidence">Уверенность: %1$d процентов</string>
+    <string name="a11y_block_confidence">Уверенность: %1$s процентов</string>
     <string name="perf_light_mode">Лёгкий режим · меньше движения и размер OCR</string>
     <string name="recovery_resuming">Продолжаем прерванный перевод…</string>
     <string name="recovery_failed">Не удалось продолжить прерванное изображение. Выберите его снова.</string>
@@ -395,7 +395,7 @@
     <string name="glossary_direction_fa_en">Персидский → Английский</string>
     <string name="glossary_filter_all">Все</string>
     <string name="glossary_active_chip">Применяется автоматически</string>
-    <string name="glossary_active_count">Активных терминов: %1$d</string>
+    <string name="glossary_active_count">Активных терминов: %1$s</string>
     <string name="glossary_conflict_title">Термин уже существует</string>
     <string name="glossary_conflict_body">Есть: %1$s → %2$s. Новый: %3$s → %4$s.</string>
     <string name="glossary_conflict_keep">Оставить существующий</string>
@@ -405,4 +405,8 @@
     <string name="settings_section_privacy">Приватность и история</string>
     <string name="settings_section_advanced">Дополнительно</string>
     <string name="settings_section_about">О приложении</string>
+    <string name="a11y_block_description">%1$s. %2$s. %3$s</string>
+    <string name="a11y_suggestion_actions">%1$s. Нажмите для перевода, смахните для скрытия, удерживайте для паузы.</string>
+    <string name="settings_haptics">Тактильная отдача</string>
+    <string name="settings_haptics_desc">Лёгкая вибрация при фиксации ползунка. По умолчанию выключено.</string>
 </resources>

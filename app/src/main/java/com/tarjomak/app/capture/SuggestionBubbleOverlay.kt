@@ -60,22 +60,32 @@ class SuggestionBubbleOverlay(
             setImageResource(R.drawable.ic_stat_tarjomak)
             setColorFilter(Color.WHITE)
         }
+        val bubbleText = appContext.getString(R.string.suggestion_bubble_text)
+        val actionsDescription = appContext.getString(R.string.a11y_suggestion_actions, bubbleText)
         val label = TextView(appContext).apply {
-            text = appContext.getString(R.string.suggestion_bubble_text)
+            text = bubbleText
             setTextColor(Color.WHITE)
             textSize = 15f
             setPadding((8 * density).toInt(), 0, (10 * density).toInt(), 0)
         }
         val never = TextView(appContext).apply {
             text = appContext.getString(R.string.suggestion_bubble_never)
+            contentDescription = appContext.getString(R.string.suggestion_bubble_never)
             setTextColor(Color.WHITE)
             textSize = 12f
+            minimumHeight = (48 * density).toInt()
+            gravity = Gravity.CENTER
             setPadding((8 * density).toInt(), (6 * density).toInt(), (8 * density).toInt(), (6 * density).toInt())
             setOnClickListener {
                 dismiss()
                 onNever()
             }
         }
+        row.contentDescription = actionsDescription
+        row.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
+        layout.contentDescription = actionsDescription
+        layout.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
+        layout.accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
         row.addView(icon, LinearLayout.LayoutParams((22 * density).toInt(), (22 * density).toInt()))
         row.addView(label)
         row.addView(never)
