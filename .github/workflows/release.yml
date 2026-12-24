@@ -7,7 +7,7 @@ on:
       - "v*"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   signed-rc:
@@ -88,3 +88,21 @@ jobs:
             build/rc/CHANGELOG.md
             build/rc/store-listings/
           retention-days: 90
+      - name: Publish GitHub Release (tag builds)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Tarjomak ${{ steps.version.outputs.version }}
+          body_path: docs/release-notes-${{ steps.version.outputs.version }}.md
+          draft: false
+          prerelease: false
+          files: |
+            build/rc/tarjomak-offline-*-arm64.apk
+            build/rc/tarjomak-offline-*-arm64.aab
+            build/rc/SHA256SUMS.txt
+            build/rc/signature.txt
+            build/rc/aab-signature.txt
+            build/rc/badging.txt
+            build/rc/mapping/mapping.txt
+            build/rc/CHANGELOG.md
+            build/rc/store-listings/*

@@ -59,7 +59,7 @@
     <string name="settings_language_and_translation">Language and translation</string>
     <string name="settings_screenshot_suggestion">Screenshot suggestions</string>
     <string name="settings_models">Models and packs</string>
-    <string name="settings_about_version">Version 1.0.0</string>
+    <string name="settings_about_version">Version 2.0.0</string>
     <string name="settings_russian_hint">Russian interface is complete; Russian OCR/translation gates arrive in later stages.</string>
     <string name="share_target_label">Translate with Tarjomak</string>
     <string name="action_paste_clipboard">Paste image or text</string>

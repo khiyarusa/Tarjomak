@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -158,24 +159,31 @@ fun TarjomakApp(
             reducedMotion = reducedMotion,
             lightMode = lightMode,
         ) {
-            if (!onboardingDone) {
-                OnboardingScreen(onDone = onOnboardingDone)
-            } else {
-                MainShell(
-                    language = language,
-                    onLanguageChange = onLanguageChange,
-                    reducedMotion = reducedMotion,
-                    onReducedMotionChange = onReducedMotionChange,
-                    onReplayOnboarding = onReplayOnboarding,
-                    direction = direction,
-                    onDirectionChange = onDirectionChange,
-                    highContrast = highContrast,
-                    onHighContrastChange = onHighContrastChange,
-                    externalImport = externalImport,
-                    onExternalImportConsumed = onExternalImportConsumed,
-                    command = command,
-                    onCommandConsumed = onCommandConsumed,
-                )
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.background)
+                    .safeDrawingPadding(),
+            ) {
+                if (!onboardingDone) {
+                    OnboardingScreen(onDone = onOnboardingDone)
+                } else {
+                    MainShell(
+                        language = language,
+                        onLanguageChange = onLanguageChange,
+                        reducedMotion = reducedMotion,
+                        onReducedMotionChange = onReducedMotionChange,
+                        onReplayOnboarding = onReplayOnboarding,
+                        direction = direction,
+                        onDirectionChange = onDirectionChange,
+                        highContrast = highContrast,
+                        onHighContrastChange = onHighContrastChange,
+                        externalImport = externalImport,
+                        onExternalImportConsumed = onExternalImportConsumed,
+                        command = command,
+                        onCommandConsumed = onCommandConsumed,
+                    )
+                }
             }
         }
     }
