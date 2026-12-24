@@ -19,4 +19,4 @@
 - DS2 `SettingsV2Screen` groups sections (Languages, Accessibility, Screenshot suggestions, Storage & packs, Privacy & history, Translation, Advanced, About) with live search across section titles and descriptions, no-results message, reset-to-defaults above About.
 - Offline Help screen with searchable guides (suggestions, packs, glossary, privacy) in fa/ru/en; Privacy center opens dashboard; appearance options; About ends with the single small creator credit (About text only).
 - Legacy monolithic Settings composable removed to avoid duplicate About/credit copy.
-- Visual snapshots extended with settings search, active history and active glossary (20 screens → 240 SVG artifacts fa/ru/en × light/dark × 1.0/1.3x).
+- Visual snapshots extended with settings search, active history and active glossary (21 screens → 252 SVG artifacts fa/ru/en × light/dark × 1.0/1.3x).

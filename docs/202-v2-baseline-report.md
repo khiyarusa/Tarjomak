@@ -60,5 +60,11 @@
 3. Friction: DND/focus not checked yet; no visible auto-dismiss progress ring; "never" only via global settings; cancel during OCR not exposed; suggest reducing Home secondary clutter (done batch move).
 4. Privacy: watcher opt-in only, full-access explanation, no background clipboard polling, logs redacted.
 
+## Stage-76 performance dashboard update
+- CI-measured offline debug APK arm64: **30.34 MB** (`app-offline-arm64-v8a-debug.apk`, 31,813,705 bytes, SHA-256 `0a9f12eaa10c75bef56dce2cc2329e14ceccc5370ccd4978ff9f21fce4bcf0b3`) vs stage-70 baseline **30.14 MB** (+0.68%) — within 45 MB and +15% regression gates; artifact `perf-stage76`, CI run `51535292704`.
+- Policy model: 3,600 watcher events/hour → ≤180 suggestions, 0 polling loops, 0 wakelocks; 120-cycle soak keeps cache ≤64 entries with no retained full images; low-RAM/Android Go enters light mode (no ambient animation, 2048 OCR edge, 2 parallel jobs); trim levels clear caches only.
+- Visual snapshots: 252 SVG artifacts (21 screens) uploaded as `visual-snapshots`.
+- Detailed checklist/waivers: `docs/209-lightness-battery-v2.md`.
+
 ## v2 target budgets
 Later stages must meet or explicitly waive with numbers: APK ≤45 MB (gate enforced), no offline network, no regression in 116 Rust + 89 Kotlin tests, fa/ru/en 100% string parity, visual snapshot artifact generated for every stage.

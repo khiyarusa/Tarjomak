@@ -6,10 +6,10 @@
 ## CI-enforced budgets
 | Metric | Stage-70 baseline | Stage-76 implementation | Gate |
 |---|---|---|---|
-| Offline debug APK (arm64) | 30.14 MB (31,599,933 bytes) | see `perf-stage76` artifact / PROGRESS row | ≤45 MB and ≤+15% growth (`tools/perf_gate.py`) |
+| Offline debug APK (arm64) | 30.14 MB (31,599,933 bytes) | **30.34 MB** (`app-offline-arm64-v8a-debug.apk`, +0.68%, CI run 51535292704) | ≤45 MB and ≤+15% growth (`tools/perf_gate.py`) |
 | Offline network | 0 bytes; no INTERNET permission | merged-manifest audit each CI run | fail on any forbidden permission |
 | Rust + Kotlin tests | 116 Rust / 89 Kotlin | all previous tests + new performance/soak policy tests | no regression |
-| Visual snapshots | 180 SVG | 240 SVG (20 screens × 3 locales × 2 themes × 2 font scales) | artifact uploaded each run |
+| Visual snapshots | 180 SVG | 252 SVG (21 screens × 3 locales × 2 themes × 2 font scales) | artifact uploaded each run |
 | Watcher mechanism | MediaStore ContentObserver + 350 ms debounce + 20 s cap | unchanged + light-mode power budget in `WatcherPowerPolicy` | zero polling loops, zero wakelocks |
 | Simulated hour (policy model) | — | 3,600 events → ≤180 suggestions, 0 polling loops, 0 wakelocks, modeled drain 0.05%/h vs 0.5%/h budget (not hardware) | `perf_gate.py` self-test |
 | Soak simulation (policy model) | — | 120 cycles, bounded cache ≤64 entries, 0 retained full images, no leak | `perf_gate.py` self-test |
