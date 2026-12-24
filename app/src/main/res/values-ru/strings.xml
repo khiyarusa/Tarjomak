@@ -275,4 +275,19 @@
     <string name="recovery_resuming">Продолжаем прерванный перевод…</string>
     <string name="recovery_failed">Не удалось продолжить прерванное изображение. Выберите его снова.</string>
     <string name="about_creator">Amin · Telegram @mozrd</string>
+    <string name="settings_all_languages">Все языки</string>
+    <string name="language_picker_title">Все языки</string>
+    <string name="language_picker_status_ready">Готово</string>
+    <string name="language_picker_status_downloadable">Загружаемый</string>
+    <string name="language_picker_status_planned">Запланировано</string>
+    <string name="language_picker_status_online">Только онлайн (ключ пользователя)</string>
+    <string name="language_picker_ocr">OCR: %1$s</string>
+    <string name="language_picker_route">Маршрут: %1$s</string>
+    <string name="language_picker_quality">Качество: %1$s</string>
+    <string name="language_picker_size">Размер: %1$s</string>
+    <string name="language_picker_not_installed">не установлен</string>
+    <string name="language_picker_route_direct">прямой</string>
+    <string name="language_picker_route_pivot">через %1$s (в два шага)</string>
+    <string name="language_picker_route_none">офлайн-маршрута пока нет</string>
+    <string name="language_picker_quality_note">Статус и качество указываются по направлению; равное качество не заявляется.</string>
 </resources>

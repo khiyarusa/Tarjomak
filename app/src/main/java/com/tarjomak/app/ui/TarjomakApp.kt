@@ -194,6 +194,7 @@ private fun MainShell(
     var cropBitmap by remember { mutableStateOf<Bitmap?>(null) }
     var batchOpen by remember { mutableStateOf(false) }
     var privacyOpen by remember { mutableStateOf(false) }
+    var languagePickerOpen by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val placeholderText = stringResource(R.string.screen_placeholder)
@@ -226,6 +227,13 @@ private fun MainShell(
     }
     if (privacyOpen) {
         PrivacyDashboardScreen(onClose = { privacyOpen = false })
+        return
+    }
+    if (languagePickerOpen) {
+        com.tarjomak.app.ui.language.LanguagePickerScreen(
+            direction = direction,
+            onClose = { languagePickerOpen = false },
+        )
         return
     }
 
@@ -274,6 +282,7 @@ private fun MainShell(
                         onReducedMotionChange = onReducedMotionChange,
                         onReplayOnboarding = onReplayOnboarding,
                         onOpenPrivacy = { privacyOpen = true },
+                        onOpenLanguagePicker = { languagePickerOpen = true },
                         highContrast = highContrast,
                         onHighContrastChange = onHighContrastChange,
                     )
@@ -1136,6 +1145,7 @@ private fun SettingsScreen(
     onReducedMotionChange: (Boolean) -> Unit,
     onReplayOnboarding: () -> Unit,
     onOpenPrivacy: () -> Unit,
+    onOpenLanguagePicker: () -> Unit,
     highContrast: Boolean,
     onHighContrastChange: (Boolean) -> Unit,
 ) {
@@ -1186,6 +1196,14 @@ private fun SettingsScreen(
                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                 )
             }
+        }
+
+        OutlinedButton(
+            onClick = onOpenLanguagePicker,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+            shape = RoundedCornerShape(16.dp),
+        ) {
+            Text(stringResource(R.string.settings_all_languages))
         }
 
         SectionTitle(stringResource(R.string.settings_appearance))

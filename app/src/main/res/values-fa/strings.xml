@@ -275,4 +275,19 @@
     <string name="recovery_resuming">در حال ادامه ترجمه نیمه‌کاره…</string>
     <string name="recovery_failed">ادامه تصویر نیمه‌کاره ممکن نشد. دوباره انتخابش کن.</string>
     <string name="about_creator">اَمین · تلگرام @mozrd</string>
+    <string name="settings_all_languages">همه زبان‌ها</string>
+    <string name="language_picker_title">همه زبان‌ها</string>
+    <string name="language_picker_status_ready">آماده</string>
+    <string name="language_picker_status_downloadable">قابل دانلود</string>
+    <string name="language_picker_status_planned">برنامه‌ریزی‌شده</string>
+    <string name="language_picker_status_online">فقط آنلاین (کلید کاربر)</string>
+    <string name="language_picker_ocr">تشخیص متن: %1$s</string>
+    <string name="language_picker_route">مسیر: %1$s</string>
+    <string name="language_picker_quality">کیفیت: %1$s</string>
+    <string name="language_picker_size">حجم: %1$s</string>
+    <string name="language_picker_not_installed">نصب نشده</string>
+    <string name="language_picker_route_direct">مستقیم</string>
+    <string name="language_picker_route_pivot">از %1$s (دومرحله‌ای)</string>
+    <string name="language_picker_route_none">هنوز مسیر آفلاین ندارد</string>
+    <string name="language_picker_quality_note">وضعیت و کیفیت برای هر جهت جداست؛ ادعای کیفیت یکسان نیست.</string>
 </resources>

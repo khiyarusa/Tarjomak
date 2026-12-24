@@ -275,4 +275,19 @@
     <string name="recovery_resuming">Resuming the interrupted translation…</string>
     <string name="recovery_failed">Could not resume the interrupted image. Pick it again.</string>
     <string name="about_creator">Amin · Telegram @mozrd</string>
+    <string name="settings_all_languages">All languages</string>
+    <string name="language_picker_title">All languages</string>
+    <string name="language_picker_status_ready">Ready</string>
+    <string name="language_picker_status_downloadable">Downloadable</string>
+    <string name="language_picker_status_planned">Planned</string>
+    <string name="language_picker_status_online">Online only (BYOK)</string>
+    <string name="language_picker_ocr">OCR: %1$s</string>
+    <string name="language_picker_route">Route: %1$s</string>
+    <string name="language_picker_quality">Quality: %1$s</string>
+    <string name="language_picker_size">Size: %1$s</string>
+    <string name="language_picker_not_installed">not installed</string>
+    <string name="language_picker_route_direct">direct</string>
+    <string name="language_picker_route_pivot">via %1$s (two-step)</string>
+    <string name="language_picker_route_none">no offline route yet</string>
+    <string name="language_picker_quality_note">Status/quality are per direction; no equal-quality claim.</string>
 </resources>
