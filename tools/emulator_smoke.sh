@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -eux
+API="$1"
+LOCALE="$2"
+LOCALE_TAG="$3"
+APK=$(find app-debug -name '*.apk' | head -1)
+test -n "$APK"
+adb install -r "$APK"
+if [ "$LOCALE" != "en" ]; then
+  adb shell cmd locale set-app-locales --user 0 com.tarjomak.app "$LOCALE_TAG"
+fi
+adb shell am force-stop com.tarjomak.app
+adb shell am start -W -n com.tarjomak.app/.MainActivity
+sleep 5
+adb shell dumpsys activity activities > dumpsys.txt
+grep -Eq "mResumedActivity.*com.tarjomak.app|topResumedActivity.*com.tarjomak.app" dumpsys.txt
+adb exec-out screencap -p > "emulator-${API}-${LOCALE}.png"
+adb logcat -d > logcat.txt
+if grep -E "FATAL EXCEPTION|Process: com.tarjomak.app," logcat.txt; then
+  echo "Crash detected in emulator smoke flow"
+  exit 1
+fi
+echo "Emulator smoke OK: API ${API} locale ${LOCALE}"

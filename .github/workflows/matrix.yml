@@ -80,25 +80,7 @@ jobs:
           profile: ${{ matrix.profile }}
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -memory ${{ matrix.memory_mb }}
-          script: |
-            set -eux
-            APK=$(find app-debug -name '*.apk' | head -1)
-            test -n "$APK"
-            adb install -r "$APK"
-            if [ "${{ matrix.locale }}" != "en" ]; then
-              adb shell cmd locale set-app-locales --user 0 com.tarjomak.app "${{ matrix.locale_tag }}"
-            fi
-            adb shell am force-stop com.tarjomak.app
-            adb shell am start -W -n com.tarjomak.app/.MainActivity
-            sleep 5
-            adb shell dumpsys activity activities > dumpsys.txt
-            grep -Eq "mResumedActivity.*com.tarjomak.app|topResumedActivity.*com.tarjomak.app" dumpsys.txt
-            adb exec-out screencap -p > "emulator-${{ matrix.api }}-${{ matrix.locale }}.png"
-            adb logcat -d > logcat.txt
-            if grep -E "FATAL EXCEPTION|Process: com.tarjomak.app" logcat.txt; then
-              echo "Crash detected in emulator smoke flow"
-              exit 1
-            fi
+          script: bash tools/emulator_smoke.sh "${{ matrix.api }}" "${{ matrix.locale }}" "${{ matrix.locale_tag }}"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
