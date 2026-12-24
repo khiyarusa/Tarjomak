@@ -339,8 +339,6 @@ private sealed interface OcrUiState {
 private fun HomeScreen(
     direction: TranslationDirection,
     onDirectionChange: (TranslationDirection) -> Unit,
-    highContrast: Boolean,
-    onHighContrastChange: (Boolean) -> Unit,
     externalImport: ShareImport?,
     onExternalImportConsumed: () -> Unit,
     onAction: () -> Unit,
