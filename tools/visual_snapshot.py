@@ -34,6 +34,7 @@ SCREENS = [
     ("language_picker", "language_picker_title", ["language_picker_quality_note", "language_picker_status_ready", "language_picker_status_planned"]),
     ("packs", "settings_models", ["pack_status_missing", "action_import_pack", "pack_rollback"]),
     ("about", "settings_about", ["settings_about_version", "quality_note", "about_creator"]),
+    ("component_gallery", "gallery_title", ["gallery_spacing_note", "gallery_primary", "gallery_loading"]),
 ]
 
 

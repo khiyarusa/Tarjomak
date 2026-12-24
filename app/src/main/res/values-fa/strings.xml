@@ -291,4 +291,21 @@
     <string name="language_picker_route_none">هنوز مسیر آفلاین ندارد</string>
     <string name="language_picker_quality_note">وضعیت و کیفیت برای هر جهت جداست؛ ادعای کیفیت یکسان نیست.</string>
     <string name="settings_advanced">پیشرفته</string>
+    <string name="settings_component_gallery">گالری کامپوننت‌ها (داخلی)</string>
+    <string name="gallery_title">گالری سیستم طراحی ۲٫۰</string>
+    <string name="gallery_primary">دکمه اصلی</string>
+    <string name="gallery_secondary">دکمه ثانویه</string>
+    <string name="gallery_tonal">دکمه تُنال</string>
+    <string name="gallery_text_button">دکمه متنی</string>
+    <string name="gallery_loading">حالت بارگذاری</string>
+    <string name="gallery_success">حالت موفقیت</string>
+    <string name="gallery_error">حالت خطا</string>
+    <string name="gallery_disabled">حالت غیرفعال</string>
+    <string name="gallery_chip">چیپ‌ها</string>
+    <string name="gallery_card">کارت تعاملی</string>
+    <string name="gallery_shimmer">درخشش بارگذاری</string>
+    <string name="gallery_progress">پیشرفت</string>
+    <string name="gallery_switch">کلید انیمیشنی</string>
+    <string name="gallery_slider">اسلایدر</string>
+    <string name="gallery_spacing_note">فاصله ۴/۸/۱۲/۱۶/۲۴/۳۲/۴۸ · هدف لمسی ۴۸dp · حرکت ۸۰/۱۵۰/۲۵۰/۴۰۰ms</string>
 </resources>

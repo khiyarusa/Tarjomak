@@ -291,4 +291,21 @@
     <string name="language_picker_route_none">офлайн-маршрута пока нет</string>
     <string name="language_picker_quality_note">Статус и качество указываются по направлению; равное качество не заявляется.</string>
     <string name="settings_advanced">Дополнительно</string>
+    <string name="settings_component_gallery">Галерея компонентов (внутренняя)</string>
+    <string name="gallery_title">Галерея дизайн-системы 2.0</string>
+    <string name="gallery_primary">Основное действие</string>
+    <string name="gallery_secondary">Второстепенное действие</string>
+    <string name="gallery_tonal">Тональное действие</string>
+    <string name="gallery_text_button">Текстовое действие</string>
+    <string name="gallery_loading">Загрузка</string>
+    <string name="gallery_success">Успех</string>
+    <string name="gallery_error">Ошибка</string>
+    <string name="gallery_disabled">Недоступно</string>
+    <string name="gallery_chip">Чипы</string>
+    <string name="gallery_card">Интерактивная карточка</string>
+    <string name="gallery_shimmer">Шиммер загрузки</string>
+    <string name="gallery_progress">Прогресс</string>
+    <string name="gallery_switch">Анимированный переключатель</string>
+    <string name="gallery_slider">Слайдер</string>
+    <string name="gallery_spacing_note">Отступы 4/8/12/16/24/32/48 · цель 48dp · движение 80/150/250/400ms</string>
 </resources>

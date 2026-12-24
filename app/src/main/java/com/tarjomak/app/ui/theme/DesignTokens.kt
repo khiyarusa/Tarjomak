@@ -90,6 +90,39 @@ object TarjomakMotionTokens {
     const val AMBIENT_PERIOD_MS = 9000
 }
 
+/** Spacing scale (dp) mandated by v2 design system. */
+object TarjomakSpacing {
+    val scale = listOf(4, 8, 12, 16, 24, 32, 48)
+    const val SCREEN_PADDING_DP = 24
+    const val SECTION_GAP_DP = 24
+    const val MIN_TOUCH_DP = 48
+    const val CARD_RADIUS_DP = 24
+}
+
+/** v2 motion tokens: 80/150/250/400ms with spring presets. */
+object TarjomakMotionV2 {
+    const val INSTANT_MS = 80
+    const val QUICK_MS = 150
+    const val STANDARD_MS = 250
+    const val EMPHASIZED_MS = 400
+    const val PRESS_SCALE = 0.97f
+    const val CARD_PRESS_SCALE = 0.99f
+}
+
+data class SpringPreset(val stiffness: Float, val dampingRatio: Float)
+
+object TarjomakSprings {
+    val Standard = SpringPreset(stiffness = 380f, dampingRatio = 0.78f)
+    val Emphasized = SpringPreset(stiffness = 300f, dampingRatio = 0.68f)
+    val Gentle = SpringPreset(stiffness = 180f, dampingRatio = 0.9f)
+}
+
+fun pressScaleFor(reducedMotion: Boolean): Float =
+    if (reducedMotion) 1f else TarjomakMotionV2.PRESS_SCALE
+
+fun cardPressScaleFor(reducedMotion: Boolean): Float =
+    if (reducedMotion) 1f else TarjomakMotionV2.CARD_PRESS_SCALE
+
 object TarjomakDimens {
     const val MIN_TOUCH_DP = 48
     const val CARD_CORNER_DP = 24

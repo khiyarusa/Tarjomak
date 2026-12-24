@@ -7,6 +7,8 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -112,6 +114,9 @@ import com.tarjomak.app.translate.TranslationDirection
 import com.tarjomak.app.translate.TranslationPipeline
 import com.tarjomak.app.ui.result.ResultBlockUi
 import com.tarjomak.app.ui.result.ResultData
+import com.tarjomak.app.ui.ds2.ComponentGalleryScreen
+import com.tarjomak.app.ui.ds2.DsButton
+import com.tarjomak.app.ui.ds2.DsCard
 import com.tarjomak.app.ui.result.ResultScreen
 import com.tarjomak.app.ui.navigation.AppDestination
 import com.tarjomak.app.ui.theme.LocalLightMode
@@ -195,6 +200,7 @@ private fun MainShell(
     var batchOpen by remember { mutableStateOf(false) }
     var privacyOpen by remember { mutableStateOf(false) }
     var languagePickerOpen by remember { mutableStateOf(false) }
+    var galleryOpen by remember { mutableStateOf(false) }
     val reduced = LocalReducedMotion.current
     val enterMs = motionDuration(reduced, 260)
 
@@ -224,6 +230,10 @@ private fun MainShell(
             direction = direction,
             onClose = { languagePickerOpen = false },
         )
+        return
+    }
+    if (galleryOpen) {
+        ComponentGalleryScreen(onClose = { galleryOpen = false })
         return
     }
 
@@ -271,6 +281,7 @@ private fun MainShell(
                         onOpenPrivacy = { privacyOpen = true },
                         onOpenLanguagePicker = { languagePickerOpen = true },
                         onOpenBatch = { batchOpen = true },
+                        onOpenGallery = { galleryOpen = true },
                         highContrast = highContrast,
                         onHighContrastChange = onHighContrastChange,
                     )
@@ -300,6 +311,11 @@ private fun TarjomakBottomBar(
                 AppDestination.GLOSSARY -> Icons.Rounded.Star
                 AppDestination.SETTINGS -> Icons.Rounded.Settings
             }
+            val iconScale by animateFloatAsState(
+                targetValue = if (selected) 1.12f else 1f,
+                animationSpec = spring(stiffness = 380f, dampingRatio = 0.72f),
+                label = "nav-icon-scale",
+            )
             NavigationBarItem(
                 selected = selected,
                 onClick = { onSelect(destination) },
@@ -308,8 +324,8 @@ private fun TarjomakBottomBar(
                         imageVector = icon,
                         contentDescription = label,
                         modifier = Modifier.graphicsLayer {
-                            scaleX = if (selected) 1.08f else 1f
-                            scaleY = if (selected) 1.08f else 1f
+                            scaleX = iconScale
+                            scaleY = iconScale
                         },
                     )
                 },
@@ -666,20 +682,12 @@ private fun HomeScreen(
             }
         }
 
-        Button(
+        DsButton(
+            text = stringResource(R.string.action_translate_screenshot),
             onClick = launchPicker,
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 58.dp),
-            shape = RoundedCornerShape(22.dp),
-        ) {
-            Icon(Icons.Rounded.Translate, contentDescription = null)
-            Spacer(Modifier.width(10.dp))
-            Text(
-                text = stringResource(R.string.action_translate_screenshot),
-                style = MaterialTheme.typography.titleMedium,
-            )
-        }
+            icon = Icons.Rounded.Translate,
+            modifier = Modifier.fillMaxWidth(),
+        )
 
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -1046,11 +1054,9 @@ private fun ActionCard(
     label: String,
     onClick: () -> Unit,
 ) {
-    OutlinedCard(
-        modifier = modifier
-            .heightIn(min = 96.dp)
-            .clickable(onClick = onClick),
-        shape = RoundedCornerShape(22.dp),
+    DsCard(
+        modifier = modifier.heightIn(min = 96.dp),
+        onClick = onClick,
     ) {
         Column(
             modifier = Modifier
@@ -1126,6 +1132,7 @@ private fun SettingsScreen(
     onOpenPrivacy: () -> Unit,
     onOpenLanguagePicker: () -> Unit,
     onOpenBatch: () -> Unit,
+    onOpenGallery: () -> Unit,
     highContrast: Boolean,
     onHighContrastChange: (Boolean) -> Unit,
 ) {
@@ -1314,6 +1321,13 @@ private fun SettingsScreen(
         ) {
             Text(stringResource(R.string.action_batch_import))
         }
+        OutlinedButton(
+            onClick = onOpenGallery,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+            shape = RoundedCornerShape(16.dp),
+        ) {
+            Text(stringResource(R.string.settings_component_gallery))
+        }
 
         SectionTitle(stringResource(R.string.settings_about))
         Card(shape = RoundedCornerShape(24.dp)) {
@@ -1464,7 +1478,10 @@ private fun OnboardingScreen(onDone: () -> Unit) {
                         )
                     }
                 }
-                Button(
+                DsButton(
+                    text = stringResource(
+                        if (page == pages.lastIndex) R.string.onboarding_start else R.string.onboarding_next,
+                    ),
                     onClick = {
                         if (page == pages.lastIndex) {
                             onDone()
@@ -1472,23 +1489,9 @@ private fun OnboardingScreen(onDone: () -> Unit) {
                             page += 1
                         }
                     },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 56.dp),
-                    shape = RoundedCornerShape(22.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                    ),
-                ) {
-                    Text(
-                        text = stringResource(
-                            if (page == pages.lastIndex) R.string.onboarding_start else R.string.onboarding_next,
-                        ),
-                        style = MaterialTheme.typography.titleMedium,
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Icon(Icons.Rounded.ArrowForward, contentDescription = null)
-                }
+                    icon = Icons.Rounded.ArrowForward,
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
         }
     }

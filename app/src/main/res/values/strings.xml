@@ -291,4 +291,21 @@
     <string name="language_picker_route_none">no offline route yet</string>
     <string name="language_picker_quality_note">Status/quality are per direction; no equal-quality claim.</string>
     <string name="settings_advanced">Advanced</string>
+    <string name="settings_component_gallery">Component gallery (internal)</string>
+    <string name="gallery_title">Design system 2.0 gallery</string>
+    <string name="gallery_primary">Primary action</string>
+    <string name="gallery_secondary">Secondary action</string>
+    <string name="gallery_tonal">Tonal action</string>
+    <string name="gallery_text_button">Text action</string>
+    <string name="gallery_loading">Loading state</string>
+    <string name="gallery_success">Success state</string>
+    <string name="gallery_error">Error state</string>
+    <string name="gallery_disabled">Disabled state</string>
+    <string name="gallery_chip">Chips</string>
+    <string name="gallery_card">Interactive card</string>
+    <string name="gallery_shimmer">Loading shimmer</string>
+    <string name="gallery_progress">Progress</string>
+    <string name="gallery_switch">Animated switch</string>
+    <string name="gallery_slider">Slider</string>
+    <string name="gallery_spacing_note">Spacing 4/8/12/16/24/32/48 · targets 48dp · motion 80/150/250/400ms</string>
 </resources>
