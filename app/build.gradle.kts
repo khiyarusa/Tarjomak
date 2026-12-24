@@ -13,10 +13,22 @@ android {
         minSdk = 26
         targetSdk = 35
         versionCode = 1
-        versionName = "0.1.0"
+        versionName = "1.0.0-rc1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ndk {
             abiFilters += listOf("arm64-v8a")
+        }
+    }
+
+    val rcStorePath = System.getenv("TARJOMAK_KEYSTORE_PATH")
+    signingConfigs {
+        if (!rcStorePath.isNullOrBlank()) {
+            create("release") {
+                storeFile = file(rcStorePath)
+                storePassword = System.getenv("TARJOMAK_KEYSTORE_PASSWORD") ?: ""
+                keyAlias = System.getenv("TARJOMAK_KEY_ALIAS") ?: "tarjomak"
+                keyPassword = System.getenv("TARJOMAK_KEY_PASSWORD") ?: ""
+            }
         }
     }
 
@@ -34,6 +46,9 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = false
+            if (!rcStorePath.isNullOrBlank()) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }

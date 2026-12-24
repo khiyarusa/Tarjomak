@@ -59,7 +59,7 @@
     <string name="settings_language_and_translation">زبان و ترجمه</string>
     <string name="settings_screenshot_suggestion">پیشنهاد اسکرین‌شات</string>
     <string name="settings_models">مدل‌ها و بسته‌ها</string>
-    <string name="settings_about_version">نسخه ۰٫۱٫۰ · ساخت نمونه</string>
+    <string name="settings_about_version">نسخه ۱٫۰٫۰-rc1</string>
     <string name="settings_russian_hint">رابط روسی کامل است؛ دروازه‌های تشخیص متن و ترجمه روسی در مراحل بعد می‌آیند.</string>
     <string name="share_target_label">ترجمه با ترجمک</string>
     <string name="action_paste_clipboard">چسباندن عکس یا متن</string>

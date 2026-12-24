@@ -1,0 +1,67 @@
+name: Release RC
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  signed-rc:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Create ephemeral RC signing key
+        run: |
+          mkdir -p build/rc
+          PASS="$(openssl rand -hex 16)"
+          keytool -genkeypair -v \
+            -keystore build/rc/rc.keystore \
+            -alias tarjomak \
+            -keyalg RSA -keysize 2048 -validity 3650 \
+            -storepass "$PASS" -keypass "$PASS" \
+            -dname "CN=Tarjomak RC, O=Tarjomak, C=IR" >/dev/null 2>&1
+          {
+            echo "TARJOMAK_KEYSTORE_PATH=$PWD/build/rc/rc.keystore"
+            echo "TARJOMAK_KEYSTORE_PASSWORD=$PASS"
+            echo "TARJOMAK_KEY_ALIAS=tarjomak"
+            echo "TARJOMAK_KEY_PASSWORD=$PASS"
+          } >> "$GITHUB_ENV"
+      - name: Build signed offline release
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:assembleOfflineRelease --no-daemon --stacktrace
+      - name: Verify signature, badging and checksum
+        run: |
+          APK=$(ls app/build/outputs/apk/offline/release/*.apk | head -1)
+          test -n "$APK"
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          APKSIGNER=$(find "$SDK/build-tools" -name apksigner | sort -V | tail -1)
+          AAPT2=$(find "$SDK/build-tools" -name aapt2 | sort -V | tail -1)
+          mkdir -p build/rc
+          "$APKSIGNER" verify --verbose "$APK" > build/rc/signature.txt
+          cat build/rc/signature.txt
+          "$AAPT2" dump badging "$APK" > build/rc/badging.txt
+          grep -E "package:|uses-permission" build/rc/badging.txt || true
+          (cd "$(dirname "$APK")" && sha256sum "$(basename "$APK")") > build/rc/SHA256SUMS.txt
+          cat build/rc/SHA256SUMS.txt
+          python3 tools/verify_rc.py "$APK" build/rc/SHA256SUMS.txt build/rc/badging.txt build/rc/signature.txt
+          cp "$APK" build/rc/tarjomak-offline-rc1-arm64.apk
+      - name: Upload signed RC artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: tarjomak-rc-1.0.0-rc1
+          path: |
+            build/rc/tarjomak-offline-rc1-arm64.apk
+            build/rc/SHA256SUMS.txt
+            build/rc/signature.txt
+            build/rc/badging.txt
+          retention-days: 90
