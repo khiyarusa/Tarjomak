@@ -74,7 +74,8 @@
     {
       "id": "argos-opus",
       "mode": "offline",
-      "status": "spike-44"
+      "status": "spike-44-deferred",
+      "decision": "no-go-default; insufficient device evidence; re-open with stage-44 metrics"
     },
     {
       "id": "mlkit-translate",
