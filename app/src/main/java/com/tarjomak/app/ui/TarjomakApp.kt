@@ -416,8 +416,8 @@ private fun HomeScreen(
         if (command != AppCommand.NONE) onCommandConsumed()
     }
 
-    LaunchedEffect(Unit) {
-        if (pendingUri == null) {
+    LaunchedEffect(externalImport) {
+        if (externalImport == null && pendingUri == null) {
             val record = JobJournal(context).load()
             if (record != null && record.imageUri.isNotBlank()) {
                 resumedFromJournal = true
@@ -1326,6 +1326,12 @@ private fun SettingsScreen(
                 )
             }
         }
+        Text(
+            text = stringResource(R.string.about_creator),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f),
+            modifier = Modifier.padding(top = 2.dp),
+        )
         Spacer(Modifier.height(8.dp))
     }
 }
