@@ -60,6 +60,10 @@ jobs:
         run: |
           python3 tools/corpus_gate.py --validate-manifest --manifest corpus/quality_manifest.json
           python3 tools/corpus_gate.py --self-test
+      - name: License and dependency audit
+        run: |
+          python3 tools/license_audit.py --self-test
+          python3 tools/license_audit.py
 
   rust:
     needs: changes
