@@ -228,4 +228,15 @@
     <string name="crop_processing">Чтение областей…</string>
     <string name="crop_result_title">Результат области</string>
     <string name="crop_no_text">В отмеченных областях нет читаемого текста</string>
+    <string name="action_batch_import">Пакетный перевод изображений</string>
+    <string name="batch_title">Пакет изображений</string>
+    <string name="batch_choose">Выбрать изображения</string>
+    <string name="batch_progress">%1$d из %2$d</string>
+    <string name="batch_cancel">Отменить пакет</string>
+    <string name="batch_done">Пакет завершён</string>
+    <string name="batch_cancelled">Пакет отменён</string>
+    <string name="batch_results_title">Результаты</string>
+    <string name="batch_empty">Изображения ещё не выбраны</string>
+    <string name="batch_clear">Очистить результаты</string>
+    <string name="batch_item_failed">Не удалось перевести это изображение</string>
 </resources>

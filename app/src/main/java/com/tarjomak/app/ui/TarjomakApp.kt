@@ -179,6 +179,7 @@ private fun MainShell(
     var resultScreen by remember { mutableStateOf<ResultData?>(null) }
     var textTranslateOpen by remember { mutableStateOf(false) }
     var cropBitmap by remember { mutableStateOf<Bitmap?>(null) }
+    var batchOpen by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val placeholderText = stringResource(R.string.screen_placeholder)
@@ -203,6 +204,10 @@ private fun MainShell(
     }
     cropBitmap?.let { bitmap ->
         CropScreen(bitmap = bitmap, direction = direction, onClose = { cropBitmap = null })
+        return
+    }
+    if (batchOpen) {
+        BatchScreen(direction = direction, onClose = { batchOpen = false })
         return
     }
 
@@ -238,6 +243,7 @@ private fun MainShell(
                         onOpenResult = { resultScreen = it },
                         onOpenTextTranslate = { textTranslateOpen = true },
                         onOpenCrop = { cropBitmap = it },
+                        onOpenBatch = { batchOpen = true },
                         command = command,
                         onCommandConsumed = onCommandConsumed,
                     )
@@ -324,6 +330,7 @@ private fun HomeScreen(
     onOpenResult: (ResultData) -> Unit,
     onOpenTextTranslate: () -> Unit,
     onOpenCrop: (Bitmap) -> Unit,
+    onOpenBatch: () -> Unit,
     command: AppCommand,
     onCommandConsumed: () -> Unit,
 ) {
@@ -655,6 +662,13 @@ private fun HomeScreen(
             Icon(Icons.Rounded.ContentPaste, contentDescription = null)
             Spacer(Modifier.width(8.dp))
             Text(stringResource(R.string.action_paste_clipboard))
+        }
+
+        TextButton(
+            onClick = onOpenBatch,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(stringResource(R.string.action_batch_import))
         }
 
         ImportStatusCard(

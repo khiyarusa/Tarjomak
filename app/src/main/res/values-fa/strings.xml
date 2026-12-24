@@ -228,4 +228,15 @@
     <string name="crop_processing">در حال خواندن ناحیه‌ها…</string>
     <string name="crop_result_title">نتیجه ناحیه</string>
     <string name="crop_no_text">در ناحیه‌های مشخص‌شده متن خوانایی نیست</string>
+    <string name="action_batch_import">ترجمه دسته‌ای تصاویر</string>
+    <string name="batch_title">تصاویر دسته‌ای</string>
+    <string name="batch_choose">انتخاب تصاویر</string>
+    <string name="batch_progress">%1$d از %2$d</string>
+    <string name="batch_cancel">لغو دسته</string>
+    <string name="batch_done">دسته تمام شد</string>
+    <string name="batch_cancelled">دسته لغو شد</string>
+    <string name="batch_results_title">نتایج</string>
+    <string name="batch_empty">هنوز تصویری انتخاب نشده</string>
+    <string name="batch_clear">پاک کردن نتایج</string>
+    <string name="batch_item_failed">ترجمه این تصویر ممکن نشد</string>
 </resources>

@@ -228,4 +228,15 @@
     <string name="crop_processing">Reading regions…</string>
     <string name="crop_result_title">Region result</string>
     <string name="crop_no_text">No readable text in the marked regions</string>
+    <string name="action_batch_import">Batch translate images</string>
+    <string name="batch_title">Batch images</string>
+    <string name="batch_choose">Choose images</string>
+    <string name="batch_progress">%1$d of %2$d</string>
+    <string name="batch_cancel">Cancel batch</string>
+    <string name="batch_done">Batch finished</string>
+    <string name="batch_cancelled">Batch cancelled</string>
+    <string name="batch_results_title">Results</string>
+    <string name="batch_empty">No images selected yet</string>
+    <string name="batch_clear">Clear results</string>
+    <string name="batch_item_failed">Could not translate this image</string>
 </resources>
