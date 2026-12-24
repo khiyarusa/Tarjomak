@@ -10,6 +10,7 @@ pub mod ensemble;
 pub mod flavor;
 pub mod glossary;
 pub mod grouping;
+pub mod large_model;
 pub mod layout;
 
 pub mod normalize;

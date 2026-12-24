@@ -87,7 +87,9 @@
     {
       "id": "large-model-quality",
       "mode": "offline-optional",
-      "status": "spike-54"
+      "status": "spike-54-policy-only-not-enabled",
+      "deviceTier": "strong-8GB+",
+      "defaultEnabled": false
     },
     {
       "id": "online-byok",
