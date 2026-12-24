@@ -20,6 +20,7 @@ pub mod placeholder;
 pub mod ppocr;
 pub mod registry;
 pub mod routing;
+pub mod sentence;
 pub mod spikes;
 pub mod translate;
 
