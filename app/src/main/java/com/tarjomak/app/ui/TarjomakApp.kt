@@ -180,6 +180,7 @@ private fun MainShell(
     var textTranslateOpen by remember { mutableStateOf(false) }
     var cropBitmap by remember { mutableStateOf<Bitmap?>(null) }
     var batchOpen by remember { mutableStateOf(false) }
+    var privacyOpen by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val placeholderText = stringResource(R.string.screen_placeholder)
@@ -208,6 +209,10 @@ private fun MainShell(
     }
     if (batchOpen) {
         BatchScreen(direction = direction, onClose = { batchOpen = false })
+        return
+    }
+    if (privacyOpen) {
+        PrivacyDashboardScreen(onClose = { privacyOpen = false })
         return
     }
 
@@ -255,6 +260,7 @@ private fun MainShell(
                         reducedMotion = reducedMotion,
                         onReducedMotionChange = onReducedMotionChange,
                         onReplayOnboarding = onReplayOnboarding,
+                        onOpenPrivacy = { privacyOpen = true },
                     )
                 }
             }
@@ -1071,6 +1077,7 @@ private fun SettingsScreen(
     reducedMotion: Boolean,
     onReducedMotionChange: (Boolean) -> Unit,
     onReplayOnboarding: () -> Unit,
+    onOpenPrivacy: () -> Unit,
 ) {
     val context = LocalContext.current
     val settingsStore = remember { SettingsStore(context) }
@@ -1198,6 +1205,14 @@ private fun SettingsScreen(
                     )
                 }
             }
+        }
+
+        OutlinedButton(
+            onClick = onOpenPrivacy,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+            shape = RoundedCornerShape(16.dp),
+        ) {
+            Text(stringResource(R.string.settings_privacy_dashboard))
         }
 
         PackSettingsSection()
