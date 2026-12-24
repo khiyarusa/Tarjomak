@@ -80,7 +80,9 @@
     {
       "id": "mlkit-translate",
       "mode": "downloadable-offline",
-      "status": "optional-45"
+      "status": "optional-store-flavor-policy",
+      "offlineAllowed": false,
+      "privacyLabel": "downloadable model; requires optional flavor consent; not in offline flavor"
     },
     {
       "id": "large-model-quality",

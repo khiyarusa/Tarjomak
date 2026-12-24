@@ -4,6 +4,7 @@
 //! layout and policy logic that can be tested on CI without an emulator.
 
 pub mod catalog;
+pub mod flavor;
 pub mod glossary;
 pub mod grouping;
 pub mod normalize;
