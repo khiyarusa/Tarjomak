@@ -35,11 +35,7 @@ def collect(screens_dir: pathlib.Path, out_dir: pathlib.Path) -> dict:
             shutil.copy2(listing_src, out_dir / "store-listings" / f"{locale}.md")
         candidates = sorted(
             found[locale],
-            key=lambda p: (
-                -int(re.search(r"emulator-(\d+)-", p.name).group(1)),
-                0 if p.name.endswith("-home.png") else 1,
-                p.name,
-            ),
+            key=lambda p: (-int(re.search(r"emulator-(\d+)-", p.name).group(1)), p.name),
         )
         if not candidates:
             missing.append(locale)
@@ -49,7 +45,7 @@ def collect(screens_dir: pathlib.Path, out_dir: pathlib.Path) -> dict:
         width, height = png_size(data)
         locale_dir = out_dir / "screenshots" / locale
         locale_dir.mkdir(parents=True, exist_ok=True)
-        target = locale_dir / "home.png"
+        target = locale_dir / "onboarding.png"
         target.write_bytes(data)
         assets.append({
             "locale": locale,
@@ -71,7 +67,7 @@ def collect(screens_dir: pathlib.Path, out_dir: pathlib.Path) -> dict:
         "stage": 78,
         "locales": list(LOCALES),
         "assets": assets,
-        "note": "Home screens captured on CI Android emulator after dismissing onboarding; store copy from docs/store-listing-*.md. Physical-device store screenshot review remains a release gate.",
+        "note": "First-run onboarding screens captured on CI Android emulator; store copy from docs/store-listing-*.md. Physical-device store screenshot review remains a release gate.",
     }
     (out_dir / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return manifest
