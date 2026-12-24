@@ -65,6 +65,8 @@ jobs:
           python3 tools/license_audit.py --self-test
           python3 tools/license_audit.py
           python3 tools/verify_rc.py --self-test
+          python3 tools/listing_check.py --self-test
+          python3 tools/listing_check.py
 
   rust:
     needs: changes
