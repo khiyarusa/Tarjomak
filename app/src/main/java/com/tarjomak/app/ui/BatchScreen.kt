@@ -46,6 +46,7 @@ import com.tarjomak.app.batch.BatchQueue
 import com.tarjomak.app.data.GlossaryStore
 import com.tarjomak.app.importer.ImageImporter
 import com.tarjomak.app.importer.ImportLoadResult
+import com.tarjomak.app.performance.DevicePerformance
 import com.tarjomak.app.ocr.MlKitLatinEngine
 import com.tarjomak.app.ocr.OcrImageInput
 import com.tarjomak.app.ocr.OcrOutcome
@@ -73,6 +74,7 @@ fun BatchScreen(direction: TranslationDirection, onClose: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val engine = remember { MlKitLatinEngine() }
+    val profile = remember { DevicePerformance.currentProfile(context) }
     val queue = remember { BatchQueue() }
     DisposableEffect(engine) {
         onDispose { engine.close() }
@@ -99,7 +101,9 @@ fun BatchScreen(direction: TranslationDirection, onClose: () -> Unit) {
                         val next = queue.nextQueued() ?: break
                         refresh()
                         val uri = Uri.parse(next.uri)
-                        val result = withContext(Dispatchers.IO) { processItem(context, engine, uri, direction) }
+                        val result = withContext(Dispatchers.IO) {
+                            processItem(context, engine, uri, direction, profile.maxOcrLongEdge)
+                        }
                         when (result) {
                             is BatchProcessResult.Success -> queue.markDone(next.id, result.original, result.translated)
                             is BatchProcessResult.Failure -> queue.markFailed(next.id, result.reason)
@@ -261,8 +265,9 @@ private suspend fun processItem(
     engine: MlKitLatinEngine,
     uri: Uri,
     direction: TranslationDirection,
+    maxLongEdge: Int,
 ): BatchProcessResult {
-    val loaded = ImageImporter.load(context, uri)
+    val loaded = ImageImporter.load(context, uri, maxLongEdge)
     val image = (loaded as? ImportLoadResult.Success)?.image
         ?: return BatchProcessResult.Failure("import")
     try {

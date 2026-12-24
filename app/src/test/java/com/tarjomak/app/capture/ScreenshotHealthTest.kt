@@ -33,4 +33,12 @@ class ScreenshotHealthTest {
         assertEquals(WatchHealth.SERVICE_NOT_RUNNING, ScreenshotHealth.evaluate(base.copy(serviceRunning = false)))
         assertEquals(WatchHealth.PAUSED, ScreenshotHealth.evaluate(base.copy(paused = true)))
     }
+
+    @Test
+    fun restartsWatcherOnlyWhenEnabledPermissionGrantedAndStopped() {
+        assertTrue(ScreenshotHealth.shouldRestartOnAppOpen(true, true, false))
+        assertFalse(ScreenshotHealth.shouldRestartOnAppOpen(false, true, false))
+        assertFalse(ScreenshotHealth.shouldRestartOnAppOpen(true, false, false))
+        assertFalse(ScreenshotHealth.shouldRestartOnAppOpen(true, true, true))
+    }
 }

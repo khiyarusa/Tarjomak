@@ -43,4 +43,7 @@ object ScreenshotHealth {
     }
 
     fun needsOemGuidance(oem: OemFamily): Boolean = oem != OemFamily.OTHER
+
+    fun shouldRestartOnAppOpen(enabled: Boolean, permissionGranted: Boolean, serviceRunning: Boolean): Boolean =
+        enabled && permissionGranted && !serviceRunning
 }

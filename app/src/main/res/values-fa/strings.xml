@@ -272,4 +272,6 @@
     <string name="a11y_block_translation">ترجمه: %1$s</string>
     <string name="a11y_block_confidence">اطمینان: %1$d درصد</string>
     <string name="perf_light_mode">حالت سبک فعال · حرکت و اندازه OCR کاهش یافته</string>
+    <string name="recovery_resuming">در حال ادامه ترجمه نیمه‌کاره…</string>
+    <string name="recovery_failed">ادامه تصویر نیمه‌کاره ممکن نشد. دوباره انتخابش کن.</string>
 </resources>

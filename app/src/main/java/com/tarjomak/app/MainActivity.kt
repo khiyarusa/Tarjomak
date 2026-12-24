@@ -10,6 +10,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.tarjomak.app.capture.AppVisibility
+import com.tarjomak.app.capture.MediaAccessLevel
+import com.tarjomak.app.capture.MediaPermissionPolicy
+import com.tarjomak.app.capture.ScreenshotHealth
 import com.tarjomak.app.capture.ScreenshotWatchService
 import com.tarjomak.app.data.SettingsStore
 import com.tarjomak.app.importer.ShareImport
@@ -89,6 +92,15 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         AppVisibility.onActivityStarted()
+        val prefs = SettingsStore(this)
+        if (ScreenshotHealth.shouldRestartOnAppOpen(
+                enabled = prefs.suggestionEnabled,
+                permissionGranted = MediaPermissionPolicy.currentLevel(this) == MediaAccessLevel.FULL,
+                serviceRunning = ScreenshotWatchService.running,
+            )
+        ) {
+            ScreenshotWatchService.start(applicationContext)
+        }
     }
 
     override fun onStop() {

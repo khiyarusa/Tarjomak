@@ -15,6 +15,17 @@ class PerformancePolicyTest {
     }
 
     @Test
+    fun weakDeviceMemoryBudgetIsStrict() {
+        val weak = PerformancePolicy.memoryBudget(DeviceTier.WEAK)
+        val medium = PerformancePolicy.memoryBudget(DeviceTier.MEDIUM)
+        val strong = PerformancePolicy.memoryBudget(DeviceTier.STRONG)
+        assertTrue(weak.maxImageMemCacheMb < medium.maxImageMemCacheMb)
+        assertTrue(weak.maxTranslationCacheEntries <= 16)
+        assertTrue(weak.unloadPackAfterIdleMs < medium.unloadPackAfterIdleMs)
+        assertTrue(strong.maxTranslationCacheEntries >= 64)
+    }
+
+    @Test
     fun thermalOrBatterySaverEntersLightMode() {
         val normal = PerformancePolicy.profile(DeviceTier.STRONG)
         assertEquals(2560, normal.maxOcrLongEdge)

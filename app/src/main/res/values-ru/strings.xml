@@ -272,4 +272,6 @@
     <string name="a11y_block_translation">Перевод: %1$s</string>
     <string name="a11y_block_confidence">Уверенность: %1$d процентов</string>
     <string name="perf_light_mode">Лёгкий режим · меньше движения и размер OCR</string>
+    <string name="recovery_resuming">Продолжаем прерванный перевод…</string>
+    <string name="recovery_failed">Не удалось продолжить прерванное изображение. Выберите его снова.</string>
 </resources>

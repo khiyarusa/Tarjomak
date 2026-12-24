@@ -272,4 +272,6 @@
     <string name="a11y_block_translation">Translation: %1$s</string>
     <string name="a11y_block_confidence">Confidence: %1$d percent</string>
     <string name="perf_light_mode">Light mode active · reduced motion and OCR size</string>
+    <string name="recovery_resuming">Resuming the interrupted translation…</string>
+    <string name="recovery_failed">Could not resume the interrupted image. Pick it again.</string>
 </resources>

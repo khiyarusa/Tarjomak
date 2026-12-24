@@ -86,6 +86,9 @@ import androidx.compose.ui.unit.dp
 import com.tarjomak.app.R
 import com.tarjomak.app.data.GlossaryStore
 import com.tarjomak.app.data.HistoryStore
+import com.tarjomak.app.data.JobJournal
+import com.tarjomak.app.data.JobRecord
+import com.tarjomak.app.performance.DevicePerformance
 import com.tarjomak.app.data.SettingsStore
 import com.tarjomak.app.importer.ClipboardImporter
 import com.tarjomak.app.importer.DecodedImage
@@ -362,7 +365,9 @@ private fun HomeScreen(
     var retryAction by remember { mutableStateOf(RetryAction.NONE) }
     var resultData by remember { mutableStateOf<ResultData?>(null) }
     var translationProgress by remember { mutableStateOf<Pair<Int, Int>?>(null) }
+    var resumedFromJournal by remember { mutableStateOf(false) }
     val ocrEngine = remember { MlKitLatinEngine() }
+    val profile = remember { DevicePerformance.currentProfile(context) }
     val directionKey = "${direction.sourceLang}->${direction.targetLang}"
     val glossaryTerms = remember(directionKey, context) {
         GlossaryStore(context).all()
@@ -411,6 +416,16 @@ private fun HomeScreen(
         if (command != AppCommand.NONE) onCommandConsumed()
     }
 
+    LaunchedEffect(Unit) {
+        if (pendingUri == null) {
+            val record = JobJournal(context).load()
+            if (record != null && record.imageUri.isNotBlank()) {
+                resumedFromJournal = true
+                pendingUri = Uri.parse(record.imageUri)
+            }
+        }
+    }
+
     LaunchedEffect(externalImport) {
         val incoming = externalImport ?: return@LaunchedEffect
         when {
@@ -432,7 +447,18 @@ private fun HomeScreen(
         ocrState = OcrUiState.Idle
         resultData = null
         translationProgress = null
-        val result = withContext(Dispatchers.IO) { ImageImporter.load(context, uri) }
+        JobJournal(context).save(
+            JobRecord(
+                id = java.util.UUID.randomUUID().toString(),
+                imageUri = uri.toString(),
+                direction = direction.name,
+                stage = "processing",
+                updatedAtMs = System.currentTimeMillis(),
+            ),
+        )
+        val result = withContext(Dispatchers.IO) {
+            ImageImporter.load(context, uri, profile.maxOcrLongEdge)
+        }
         when (result) {
             is ImportLoadResult.Success -> {
                 retryAction = RetryAction.NONE
@@ -489,6 +515,8 @@ private fun HomeScreen(
                                 direction = direction,
                             )
                             resultData = newResult
+                            JobJournal(context).clear()
+                            resumedFromJournal = false
                             val settings = SettingsStore(context)
                             if (settings.historyEnabled) {
                                 val itemId = java.util.UUID.randomUUID().toString()
@@ -525,6 +553,8 @@ private fun HomeScreen(
                 }
             }
             is ImportLoadResult.Failure -> {
+                JobJournal(context).clear()
+                resumedFromJournal = false
                 retryAction = RetryAction.PICK
                 importState = if (result.reason == ImportFailure.TOO_LARGE) {
                     ImportUiState.Error(R.string.import_too_large_title, R.string.import_too_large_body)
@@ -697,6 +727,13 @@ private fun HomeScreen(
             onPasteAgain = pasteClipboard,
         )
 
+        if (resumedFromJournal) {
+            Text(
+                text = stringResource(R.string.recovery_resuming),
+                style = MaterialTheme.typography.bodySmall,
+                color = palette.primary,
+            )
+        }
         OcrStatusCard(state = ocrState)
 
         val readyImage = (importState as? ImportUiState.ImageReady)?.image

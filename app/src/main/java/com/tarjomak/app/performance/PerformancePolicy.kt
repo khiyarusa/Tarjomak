@@ -16,6 +16,12 @@ data class PerformanceProfile(
     val ambientAnimationsEnabled: Boolean,
 )
 
+data class MemoryBudget(
+    val maxImageMemCacheMb: Int,
+    val maxTranslationCacheEntries: Int,
+    val unloadPackAfterIdleMs: Long,
+)
+
 /** Device-tier and thermal/battery performance budgets. */
 object PerformancePolicy {
     const val WEAK_RAM_MB = 3072L
@@ -27,6 +33,12 @@ object PerformancePolicy {
         totalRamMb <= WEAK_RAM_MB || cores <= 4 -> DeviceTier.WEAK
         totalRamMb <= MEDIUM_RAM_MB -> DeviceTier.MEDIUM
         else -> DeviceTier.STRONG
+    }
+
+    fun memoryBudget(tier: DeviceTier): MemoryBudget = when (tier) {
+        DeviceTier.WEAK -> MemoryBudget(16, 16, 60_000L)
+        DeviceTier.MEDIUM -> MemoryBudget(32, 32, 120_000L)
+        DeviceTier.STRONG -> MemoryBudget(64, 64, 300_000L)
     }
 
     fun profile(
