@@ -19,6 +19,7 @@ pub mod pipeline;
 pub mod placeholder;
 pub mod ppocr;
 pub mod registry;
+pub mod rerank;
 pub mod routing;
 pub mod sentence;
 pub mod spikes;
