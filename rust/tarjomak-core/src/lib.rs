@@ -13,6 +13,7 @@ pub mod grouping;
 pub mod large_model;
 pub mod layout;
 
+pub mod metrics;
 pub mod mixed_language;
 pub mod normalize;
 pub mod ocr;
