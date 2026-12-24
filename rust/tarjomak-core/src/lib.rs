@@ -12,6 +12,7 @@ pub mod ocr;
 pub mod pack;
 pub mod pipeline;
 pub mod placeholder;
+pub mod ppocr;
 pub mod registry;
 pub mod routing;
 pub mod spikes;

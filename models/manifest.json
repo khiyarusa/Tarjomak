@@ -107,14 +107,15 @@
     },
     {
       "id": "pp-ocr-onnx",
-      "status": "spike-pending-gate",
+      "status": "adapter-primitives-ready-gate-pending",
       "scripts": [
         "arabic",
         "cyrillic"
       ],
       "runtimeLicense": "MIT (onnxruntime-android)",
       "modelLicense": "verify-at-integration",
-      "evidence": "docs/ocr-persian-spike.md"
+      "evidence": "docs/ocr-persian-spike.md",
+      "adapter": "rust ppocr prep/CTC + ONNX Runtime Android target"
     },
     {
       "id": "tesseract",
