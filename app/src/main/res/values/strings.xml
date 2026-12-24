@@ -141,4 +141,26 @@
     <string name="glossary_import_failed">Could not import the glossary file</string>
     <string name="glossary_export_ok">Glossary exported</string>
     <string name="glossary_export_failed">Could not export the glossary file</string>
+    <string name="history_optin_title">History is off by default</string>
+    <string name="history_optin_body">Enable history only if you want a private local list of translations. You can delete everything at any time.</string>
+    <string name="history_enable_button">Enable history</string>
+    <string name="history_search_hint">Search history</string>
+    <string name="history_favorites_only">Favorites only</string>
+    <string name="history_delete_all">Delete all history</string>
+    <string name="history_delete_confirm_title">Delete all history?</string>
+    <string name="history_delete_confirm_body">This removes every saved translation from this phone. It cannot be undone.</string>
+    <string name="history_cancel">Cancel</string>
+    <string name="history_empty_enabled_body">Translations you save will appear here.</string>
+    <string name="history_favorite_add">Add to favorites</string>
+    <string name="history_favorite_remove">Remove from favorites</string>
+    <string name="history_delete_item">Delete translation</string>
+    <string name="history_locked_title">History is locked</string>
+    <string name="history_locked_body">Unlock with your device screen lock or biometric to view saved translations.</string>
+    <string name="history_unlock">Unlock</string>
+    <string name="settings_privacy_history">Save history</string>
+    <string name="settings_history_desc">Off by default. Stored only in app-private storage and excluded from backups.</string>
+    <string name="settings_save_images">Save images in history</string>
+    <string name="settings_save_images_desc">Off by default. When enabled, a copy is kept in app-private storage.</string>
+    <string name="settings_biometric">Lock history</string>
+    <string name="settings_biometric_desc">Ask for device screen lock or biometric before opening history.</string>
 </resources>

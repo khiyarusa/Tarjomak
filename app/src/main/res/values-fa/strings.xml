@@ -141,4 +141,26 @@
     <string name="glossary_import_failed">ورود فایل واژه‌نامه ممکن نشد</string>
     <string name="glossary_export_ok">واژه‌نامه خروجی گرفته شد</string>
     <string name="glossary_export_failed">خروجی گرفتن از فایل واژه‌نامه ممکن نشد</string>
+    <string name="history_optin_title">تاریخچه به‌صورت پیش‌فرض خاموش است</string>
+    <string name="history_optin_body">تاریخچه را فقط وقتی روشن کن که فهرست خصوصی و محلی ترجمه‌ها را می‌خواهی. هر زمان می‌توانی همه را پاک کنی.</string>
+    <string name="history_enable_button">روشن کردن تاریخچه</string>
+    <string name="history_search_hint">جستجو در تاریخچه</string>
+    <string name="history_favorites_only">فقط علاقه‌مندی‌ها</string>
+    <string name="history_delete_all">حذف همه تاریخچه</string>
+    <string name="history_delete_confirm_title">همه تاریخچه حذف شود؟</string>
+    <string name="history_delete_confirm_body">این کار همه ترجمه‌های ذخیره‌شده روی این گوشی را پاک می‌کند و قابل بازگشت نیست.</string>
+    <string name="history_cancel">لغو</string>
+    <string name="history_empty_enabled_body">ترجمه‌هایی که ذخیره کنی اینجا نمایش داده می‌شوند.</string>
+    <string name="history_favorite_add">افزودن به علاقه‌مندی‌ها</string>
+    <string name="history_favorite_remove">حذف از علاقه‌مندی‌ها</string>
+    <string name="history_delete_item">حذف ترجمه</string>
+    <string name="history_locked_title">تاریخچه قفل است</string>
+    <string name="history_locked_body">برای دیدن ترجمه‌های ذخیره‌شده با قفل صفحه یا زیست‌سنجی دستگاه باز کن.</string>
+    <string name="history_unlock">باز کردن قفل</string>
+    <string name="settings_privacy_history">ذخیره تاریخچه</string>
+    <string name="settings_history_desc">پیش‌فرض خاموش است. فقط در حافظه خصوصی برنامه ذخیره می‌شود و در پشتیبان‌گیری نمی‌آید.</string>
+    <string name="settings_save_images">ذخیره تصاویر در تاریخچه</string>
+    <string name="settings_save_images_desc">پیش‌فرض خاموش است. اگر روشن شود یک نسخه در حافظه خصوصی برنامه می‌ماند.</string>
+    <string name="settings_biometric">قفل تاریخچه</string>
+    <string name="settings_biometric_desc">قبل از باز کردن تاریخچه قفل صفحه یا زیست‌سنجی دستگاه را بخواه.</string>
 </resources>

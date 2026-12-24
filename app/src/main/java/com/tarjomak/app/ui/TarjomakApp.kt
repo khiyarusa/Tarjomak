@@ -84,6 +84,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.tarjomak.app.R
 import com.tarjomak.app.data.GlossaryStore
+import com.tarjomak.app.data.HistoryStore
+import com.tarjomak.app.data.SettingsStore
 import com.tarjomak.app.importer.ClipboardImporter
 import com.tarjomak.app.importer.DecodedImage
 import com.tarjomak.app.importer.ImportFailure
@@ -217,11 +219,7 @@ private fun MainShell(
                         onAction = showPlaceholder,
                         onOpenResult = { resultScreen = it },
                     )
-                    AppDestination.HISTORY -> PlaceholderScreen(
-                        icon = Icons.Rounded.History,
-                        title = stringResource(R.string.history_empty_title),
-                        body = stringResource(R.string.history_empty_body),
-                    )
+                    AppDestination.HISTORY -> HistoryScreen()
                     AppDestination.GLOSSARY -> GlossaryScreen()
                     AppDestination.SETTINGS -> SettingsScreen(
                         language = language,
@@ -412,7 +410,7 @@ private fun HomeScreen(
                                 }
                             }
                             val imageBitmap: ImageBitmap = result.image.bitmap.asImageBitmap()
-                            resultData = ResultData(
+                            val newResult = ResultData(
                                 bitmap = imageBitmap,
                                 blocks = blocks.mapIndexed { idx, block ->
                                     val translated = translatedById["b$idx"]
@@ -429,6 +427,37 @@ private fun HomeScreen(
                                 imageHeight = result.image.bitmap.height,
                                 direction = direction,
                             )
+                            resultData = newResult
+                            val settings = SettingsStore(context)
+                            if (settings.historyEnabled) {
+                                val itemId = java.util.UUID.randomUUID().toString()
+                                var imageRef: String? = null
+                                if (settings.saveImagesInHistory) {
+                                    imageRef = withContext(Dispatchers.IO) {
+                                        try {
+                                            val dir = java.io.File(context.filesDir, "history_images").apply { mkdirs() }
+                                            val imageFile = java.io.File(dir, "$itemId.png")
+                                            imageFile.outputStream().use { out ->
+                                                result.image.bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 90, out)
+                                            }
+                                            imageFile.absolutePath
+                                        } catch (_: Exception) {
+                                            null
+                                        }
+                                    }
+                                }
+                                withContext(Dispatchers.IO) {
+                                    HistoryStore(context).add(
+                                        originalText = blocks.joinToString("\n") { it.text },
+                                        translatedText = newResult.blocks.joinToString("\n") { it.translated },
+                                        direction = direction.name,
+                                        ocrVersion = outcome.result.engineVersion,
+                                        modelVersion = direction.packId ?: "demo",
+                                        imageRef = imageRef,
+                                        id = itemId,
+                                    )
+                                }
+                            }
                         }
                     }
                     is OcrOutcome.Failure -> ocrState = OcrUiState.Failed
@@ -983,6 +1012,11 @@ private fun SettingsScreen(
     onReducedMotionChange: (Boolean) -> Unit,
     onReplayOnboarding: () -> Unit,
 ) {
+    val context = LocalContext.current
+    val settingsStore = remember { SettingsStore(context) }
+    var historyEnabled by remember { mutableStateOf(settingsStore.historyEnabled) }
+    var saveImages by remember { mutableStateOf(settingsStore.saveImagesInHistory) }
+    var biometricLock by remember { mutableStateOf(settingsStore.biometricLock) }
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -1047,6 +1081,62 @@ private fun SettingsScreen(
                     )
                 }
                 Switch(checked = reducedMotion, onCheckedChange = onReducedMotionChange)
+            }
+        }
+
+        SectionTitle(stringResource(R.string.settings_privacy))
+        Card(shape = RoundedCornerShape(24.dp)) {
+            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(stringResource(R.string.settings_privacy_history), style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            stringResource(R.string.settings_history_desc),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Switch(checked = historyEnabled, onCheckedChange = {
+                        historyEnabled = it
+                        settingsStore.historyEnabled = it
+                    })
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(stringResource(R.string.settings_save_images), style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            stringResource(R.string.settings_save_images_desc),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Switch(
+                        checked = saveImages,
+                        enabled = historyEnabled,
+                        onCheckedChange = {
+                            saveImages = it
+                            settingsStore.saveImagesInHistory = it
+                        },
+                    )
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(stringResource(R.string.settings_biometric), style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            stringResource(R.string.settings_biometric_desc),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Switch(
+                        checked = biometricLock,
+                        enabled = historyEnabled,
+                        onCheckedChange = {
+                            biometricLock = it
+                            settingsStore.biometricLock = it
+                        },
+                    )
+                }
             }
         }
 

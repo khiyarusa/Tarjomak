@@ -141,4 +141,26 @@
     <string name="glossary_import_failed">Не удалось импортировать файл глоссария</string>
     <string name="glossary_export_ok">Глоссарий экспортирован</string>
     <string name="glossary_export_failed">Не удалось экспортировать файл глоссария</string>
+    <string name="history_optin_title">История по умолчанию выключена</string>
+    <string name="history_optin_body">Включайте историю, только если нужен приватный локальный список переводов. Всё можно удалить в любой момент.</string>
+    <string name="history_enable_button">Включить историю</string>
+    <string name="history_search_hint">Поиск по истории</string>
+    <string name="history_favorites_only">Только избранное</string>
+    <string name="history_delete_all">Удалить всю историю</string>
+    <string name="history_delete_confirm_title">Удалить всю историю?</string>
+    <string name="history_delete_confirm_body">Все сохранённые переводы на этом телефоне будут удалены без возможности восстановления.</string>
+    <string name="history_cancel">Отмена</string>
+    <string name="history_empty_enabled_body">Сохранённые переводы появятся здесь.</string>
+    <string name="history_favorite_add">Добавить в избранное</string>
+    <string name="history_favorite_remove">Убрать из избранного</string>
+    <string name="history_delete_item">Удалить перевод</string>
+    <string name="history_locked_title">История заблокирована</string>
+    <string name="history_locked_body">Разблокируйте с помощью блокировки экрана или биометрии, чтобы увидеть сохранённые переводы.</string>
+    <string name="history_unlock">Разблокировать</string>
+    <string name="settings_privacy_history">Сохранять историю</string>
+    <string name="settings_history_desc">По умолчанию выключено. Хранится только в приватной памяти и не попадает в резервные копии.</string>
+    <string name="settings_save_images">Сохранять изображения в истории</string>
+    <string name="settings_save_images_desc">По умолчанию выключено. Если включено, копия хранится в приватной памяти.</string>
+    <string name="settings_biometric">Блокировать историю</string>
+    <string name="settings_biometric_desc">Запрашивать блокировку экрана или биометрию перед открытием истории.</string>
 </resources>
