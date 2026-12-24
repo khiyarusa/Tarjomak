@@ -71,6 +71,7 @@ jobs:
           python3 tools/post_release_check.py
           python3 tools/research_check.py --self-test
           python3 tools/research_check.py
+          python3 tools/store_assets.py --self-test
 
   rust:
     needs: changes
@@ -155,14 +156,37 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+
+  benchmarks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deterministic OCR/translation/corpus/perf benchmark fixtures
+        run: |
+          python3 tools/ocr_benchmark.py --self-test
+          python3 tools/translation_eval.py --self-test
+          python3 tools/perf_gate.py --self-test
+          python3 tools/benchmark_report.py --self-test
+          python3 tools/ocr_benchmark.py
+          python3 tools/translation_eval.py
+          python3 tools/corpus_gate.py --validate-manifest --manifest corpus/quality_manifest.json
+          python3 tools/benchmark_report.py --out build/reports/benchmark-report.json --summary-out build/reports/benchmark-summary.md
+          cat build/reports/benchmark-summary.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload benchmark report
+        uses: actions/upload-artifact@v4
+        with:
+          name: benchmark-report
+          path: build/reports/benchmark-report.json
+          retention-days: 14
+
   visual:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Generate visual-spec snapshots (fa/ru/en x light/dark x font scale)
+      - name: Generate visual-spec snapshots and check golden diffs
         run: |
           python3 tools/visual_snapshot.py --self-test
-          python3 tools/visual_snapshot.py --out build/visual-snapshots
+          python3 tools/visual_snapshot.py --out build/visual-snapshots --check-golden
       - name: Upload visual snapshot set
         uses: actions/upload-artifact@v4
         with:

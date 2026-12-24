@@ -35,33 +35,56 @@ jobs:
             echo "TARJOMAK_KEY_ALIAS=tarjomak"
             echo "TARJOMAK_KEY_PASSWORD=$PASS"
           } >> "$GITHUB_ENV"
-      - name: Build signed offline release
+      - name: Resolve app version
+        id: version
+        run: |
+          VERSION=$(grep -E '^[[:space:]]*versionName[[:space:]]*=' app/build.gradle.kts | head -1 | sed -E 's/.*"([^"]+)".*/\1/')
+          test -n "$VERSION"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+      - name: Build signed offline release APK and AAB
         run: |
           chmod +x gradlew
-          ./gradlew :app:assembleOfflineRelease --no-daemon --stacktrace
-      - name: Verify signature, badging and checksum
+          ./gradlew :app:assembleOfflineRelease :app:bundleOfflineRelease --no-daemon --stacktrace
+      - name: Verify signature, badging, checksum, mapping and bundle metadata
         run: |
           APK=$(ls app/build/outputs/apk/offline/release/*.apk | head -1)
+          AAB=$(ls app/build/outputs/bundle/offlineRelease/*.aab | head -1)
           test -n "$APK"
+          test -n "$AAB"
           SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
           APKSIGNER=$(find "$SDK/build-tools" -name apksigner | sort -V | tail -1)
           AAPT2=$(find "$SDK/build-tools" -name aapt2 | sort -V | tail -1)
-          mkdir -p build/rc
+          mkdir -p build/rc/store-listings build/rc/mapping
           "$APKSIGNER" verify --verbose "$APK" > build/rc/signature.txt
           cat build/rc/signature.txt
           "$AAPT2" dump badging "$APK" > build/rc/badging.txt
           grep -E "package:|uses-permission" build/rc/badging.txt || true
+          jarsigner -verify -verbose -certs "$AAB" > build/rc/aab-signature.txt
+          grep -q "jar verified" build/rc/aab-signature.txt
           (cd "$(dirname "$APK")" && sha256sum "$(basename "$APK")") > build/rc/SHA256SUMS.txt
+          (cd "$(dirname "$AAB")" && sha256sum "$(basename "$AAB")") >> build/rc/SHA256SUMS.txt
           cat build/rc/SHA256SUMS.txt
           python3 tools/verify_rc.py "$APK" build/rc/SHA256SUMS.txt build/rc/badging.txt build/rc/signature.txt
-          cp "$APK" build/rc/tarjomak-offline-1.0.0-arm64.apk
+          MAPPING=$(find app/build/outputs/mapping -name mapping.txt | grep -i offline | head -1)
+          test -n "$MAPPING"
+          cp "$MAPPING" build/rc/mapping/mapping.txt
+          cp CHANGELOG.md build/rc/CHANGELOG.md
+          cp docs/store-listing-fa.md docs/store-listing-ru.md docs/store-listing-en.md build/rc/store-listings/
+          VERSION="${{ steps.version.outputs.version }}"
+          cp "$APK" "build/rc/tarjomak-offline-${VERSION}-arm64.apk"
+          cp "$AAB" "build/rc/tarjomak-offline-${VERSION}-arm64.aab"
       - name: Upload signed RC artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: tarjomak-1.0.0
+          name: tarjomak-${{ steps.version.outputs.version }}
           path: |
-            build/rc/tarjomak-offline-1.0.0-arm64.apk
+            build/rc/tarjomak-offline-*-arm64.apk
+            build/rc/tarjomak-offline-*-arm64.aab
             build/rc/SHA256SUMS.txt
             build/rc/signature.txt
+            build/rc/aab-signature.txt
             build/rc/badging.txt
+            build/rc/mapping/mapping.txt
+            build/rc/CHANGELOG.md
+            build/rc/store-listings/
           retention-days: 90

@@ -5,6 +5,7 @@ These are deterministic design-token/localization snapshots rendered on GitHub A
 visual diff/QA; they are not claimed as physical-device screenshots.
 """
 import argparse
+import hashlib
 import html
 import json
 import pathlib
@@ -166,16 +167,76 @@ def self_test() -> None:
     print("visual snapshot self-test OK")
 
 
+GOLDEN_PATH = ROOT / "tools/visual_golden.json"
+
+
+def output_hashes(out_dir: pathlib.Path) -> dict[str, str]:
+    hashes = {}
+    for path in sorted(out_dir.glob("*.svg")):
+        hashes[path.name] = hashlib.sha256(path.read_bytes()).hexdigest()
+    return hashes
+
+
+def approve_golden(out_dir: pathlib.Path, reason: str) -> None:
+    if not reason.strip():
+        raise SystemExit("--approve-golden requires a non-empty reason")
+    data = {
+        "schema": 1,
+        "reason": reason.strip(),
+        "artifact_count": len(output_hashes(out_dir)),
+        "files": output_hashes(out_dir),
+    }
+    GOLDEN_PATH.write_text(json.dumps(data, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    print(f"visual golden approved ({data['artifact_count']} files): {data['reason']}")
+
+
+def check_golden(out_dir: pathlib.Path) -> list[str]:
+    if not GOLDEN_PATH.is_file():
+        return [f"missing golden file: {GOLDEN_PATH}"]
+    golden = json.loads(GOLDEN_PATH.read_text(encoding="utf-8"))
+    expected = golden.get("files", {})
+    actual = output_hashes(out_dir)
+    errors = []
+    missing = sorted(set(expected) - set(actual))
+    extra = sorted(set(actual) - set(expected))
+    changed = sorted(name for name in set(expected) & set(actual) if expected[name] != actual[name])
+    if missing:
+        errors.append(f"missing snapshots: {missing[:5]} (+{max(0, len(missing) - 5)})")
+    if extra:
+        errors.append(f"unexpected snapshots: {extra[:5]} (+{max(0, len(extra) - 5)})")
+    if changed:
+        errors.append(f"changed snapshots: {changed[:5]} (+{max(0, len(changed) - 5)})")
+    if golden.get("artifact_count") != len(actual):
+        errors.append(f"artifact count {len(actual)} != golden {golden.get('artifact_count')}")
+    if not golden.get("reason"):
+        errors.append("golden approval reason is missing")
+    if errors:
+        errors.append("visual golden diff requires review; run `python3 tools/visual_snapshot.py --out build/visual-snapshots --approve-golden \"reason\"` after reviewing fa/ru/en screenshots")
+    else:
+        print(f"visual golden OK ({len(actual)} snapshots; reason: {golden.get('reason')})")
+    return errors
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--self-test", action="store_true")
     parser.add_argument("--out", default=str(ROOT / "build/visual-snapshots"))
+    parser.add_argument("--approve-golden", metavar="REASON")
+    parser.add_argument("--check-golden", action="store_true")
     args = parser.parse_args()
     if args.self_test:
         self_test()
         return
-    manifest = generate(pathlib.Path(args.out))
+    out_dir = pathlib.Path(args.out)
+    manifest = generate(out_dir)
     print(f"visual snapshots: {manifest['artifacts']} artifacts -> {args.out}")
+    if args.approve_golden:
+        approve_golden(out_dir, args.approve_golden)
+    if args.check_golden:
+        errors = check_golden(out_dir)
+        if errors:
+            print("\n".join(errors))
+            raise SystemExit(1)
 
 
 if __name__ == "__main__":
