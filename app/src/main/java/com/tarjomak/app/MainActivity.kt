@@ -8,6 +8,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import com.tarjomak.app.capture.AppVisibility
 import com.tarjomak.app.data.SettingsStore
 import com.tarjomak.app.importer.ShareImport
 import com.tarjomak.app.importer.ShareImportParser
@@ -54,6 +55,16 @@ class MainActivity : ComponentActivity() {
                 onExternalImportConsumed = { pendingShare = null },
             )
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        AppVisibility.onActivityStarted()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        AppVisibility.onActivityStopped()
     }
 
     override fun onNewIntent(intent: Intent) {

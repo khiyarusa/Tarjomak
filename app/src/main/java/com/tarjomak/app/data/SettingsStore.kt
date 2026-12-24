@@ -47,6 +47,29 @@ class SettingsStore(context: Context) {
         get() = prefs.getBoolean(KEY_SUGGESTION_ENABLED, false)
         set(value) = prefs.edit().putBoolean(KEY_SUGGESTION_ENABLED, value).apply()
 
+    var bubbleOverlayEnabled: Boolean
+        get() = prefs.getBoolean(KEY_BUBBLE_OVERLAY, true)
+        set(value) = prefs.edit().putBoolean(KEY_BUBBLE_OVERLAY, value).apply()
+
+    var quietHoursStart: Int
+        get() = prefs.getInt(KEY_QUIET_START, -1)
+        set(value) = prefs.edit().putInt(KEY_QUIET_START, value).apply()
+
+    var quietHoursEnd: Int
+        get() = prefs.getInt(KEY_QUIET_END, -1)
+        set(value) = prefs.edit().putInt(KEY_QUIET_END, value).apply()
+
+    fun isPausedToday(nowMs: Long = System.currentTimeMillis()): Boolean =
+        prefs.getLong(KEY_PAUSED_DAY, -1L) == nowMs / 86_400_000L
+
+    fun pauseToday(nowMs: Long = System.currentTimeMillis()) {
+        prefs.edit().putLong(KEY_PAUSED_DAY, nowMs / 86_400_000L).apply()
+    }
+
+    fun clearPauseToday() {
+        prefs.edit().remove(KEY_PAUSED_DAY).apply()
+    }
+
     fun initialLanguage(): AppLanguage {
         val saved = prefs.getString(KEY_LANGUAGE, null)
         if (saved != null) {
@@ -65,5 +88,9 @@ class SettingsStore(context: Context) {
         const val KEY_SAVE_IMAGES = "save_images_in_history"
         const val KEY_BIOMETRIC_LOCK = "biometric_lock"
         const val KEY_SUGGESTION_ENABLED = "suggestion_enabled"
+        const val KEY_BUBBLE_OVERLAY = "bubble_overlay_enabled"
+        const val KEY_QUIET_START = "quiet_hours_start"
+        const val KEY_QUIET_END = "quiet_hours_end"
+        const val KEY_PAUSED_DAY = "paused_day_epoch"
     }
 }

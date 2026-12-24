@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -46,6 +47,8 @@ fun ScreenshotSettingsSection() {
     var running by remember { mutableStateOf(ScreenshotWatchService.running) }
     var paused by remember { mutableStateOf(ScreenshotWatchService.pausedState) }
     var permissionGranted by remember { mutableStateOf(hasMediaPermission(context)) }
+    var bubbleEnabled by remember { mutableStateOf(prefs.bubbleOverlayEnabled) }
+    val overlayGranted = Settings.canDrawOverlays(context)
     val permission = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
         Manifest.permission.READ_MEDIA_IMAGES
     } else {
@@ -144,6 +147,41 @@ fun ScreenshotSettingsSection() {
                         ) {
                             Text(stringResource(R.string.screenshot_disable))
                         }
+                    }
+                }
+                Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(R.string.suggestion_overlay_title),
+                            style = MaterialTheme.typography.titleSmall,
+                        )
+                        Text(
+                            text = stringResource(R.string.suggestion_overlay_desc),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Switch(
+                        checked = bubbleEnabled,
+                        onCheckedChange = {
+                            bubbleEnabled = it
+                            prefs.bubbleOverlayEnabled = it
+                        },
+                    )
+                }
+                if (bubbleEnabled && !overlayGranted) {
+                    OutlinedButton(
+                        onClick = {
+                            val intent = Intent(
+                                Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                Uri.fromParts("package", context.packageName, null),
+                            )
+                            context.startActivity(intent)
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(16.dp),
+                    ) {
+                        Text(stringResource(R.string.suggestion_overlay_grant))
                     }
                 }
                 if (oem != OemFamily.OTHER) {

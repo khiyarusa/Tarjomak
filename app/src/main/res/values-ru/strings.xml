@@ -185,4 +185,8 @@
     <string name="screenshot_oem_huawei">Huawei может останавливать наблюдатель: разрешите фоновую активность и ручной запуск.</string>
     <string name="screenshot_oem_other">Если предложения перестали появляться, исключите Tarjomak из оптимизации батареи в настройках системы.</string>
     <string name="screenshot_open_app_settings">Открыть настройки приложения</string>
+    <string name="suggestion_bubble_text">Перевести?</string>
+    <string name="suggestion_overlay_title">Пузырь поверх скриншотов</string>
+    <string name="suggestion_overlay_desc">Нужно разрешение на показ поверх окон. Если отказано, предложения приходят уведомлениями.</string>
+    <string name="suggestion_overlay_grant">Разрешить поверх окон</string>
 </resources>

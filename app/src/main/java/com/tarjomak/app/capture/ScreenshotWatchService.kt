@@ -23,6 +23,7 @@ import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import com.tarjomak.app.MainActivity
 import com.tarjomak.app.R
+import com.tarjomak.app.data.SettingsStore
 
 /** Opt-in foreground watcher for new screenshot rows in MediaStore. */
 class ScreenshotWatchService : Service() {
@@ -33,6 +34,8 @@ class ScreenshotWatchService : Service() {
     private var paused = false
     private var lastQuerySeconds = 0L
     private var lastSuggestionAt = 0L
+    private var bubble: SuggestionBubbleOverlay? = null
+    private lateinit var prefs: SettingsStore
 
     private val checkRunnable = Runnable { checkNewScreenshot() }
 
@@ -40,12 +43,15 @@ class ScreenshotWatchService : Service() {
         super.onCreate()
         source = MediaStoreScreenshotSource(this)
         registry = OwnExportRegistry(this)
+        prefs = SettingsStore(this)
         createChannels()
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             ACTION_STOP -> {
+                bubble?.dismiss()
+                bubble = null
                 stopForeground(STOP_FOREGROUND_REMOVE)
                 stopSelf()
                 return START_NOT_STICKY
@@ -53,6 +59,8 @@ class ScreenshotWatchService : Service() {
             ACTION_PAUSE -> {
                 paused = true
                 pausedState = true
+                bubble?.dismiss()
+                bubble = null
                 updateNotification()
                 return START_STICKY
             }
@@ -80,6 +88,8 @@ class ScreenshotWatchService : Service() {
         handler.removeCallbacksAndMessages(null)
         observer?.let { contentResolver.unregisterContentObserver(it) }
         observer = null
+        bubble?.dismiss()
+        bubble = null
         running = false
         pausedState = false
         super.onDestroy()
@@ -127,9 +137,57 @@ class ScreenshotWatchService : Service() {
         )
         val screenshots = candidates.filter { ScreenshotClassifier.isScreenshot(it, classifierContext) }
         val latest = ScreenshotDedupe.burstLatest(screenshots).lastOrNull() ?: return
-        if (now - lastSuggestionAt < SUGGESTION_CAP_MS) return
-        lastSuggestionAt = now
-        notifySuggestion(latest)
+        val policyConfig = SuggestionPolicyConfig(
+            enabled = prefs.suggestionEnabled,
+            ownAppForeground = AppVisibility.isForeground,
+            pausedToday = prefs.isPausedToday(now),
+            quietHoursStart = prefs.quietHoursStart,
+            quietHoursEnd = prefs.quietHoursEnd,
+            currentHour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY),
+            lastSuggestionAtMs = lastSuggestionAt.takeIf { it > 0L },
+            nowMs = now,
+            overlayPermission = android.provider.Settings.canDrawOverlays(this),
+            bubbleEnabled = prefs.bubbleOverlayEnabled,
+        )
+        when (SuggestionPolicy.channel(policyConfig)) {
+            SuggestionChannel.NONE -> Unit
+            SuggestionChannel.NOTIFICATION -> {
+                lastSuggestionAt = now
+                notifySuggestion(latest)
+            }
+            SuggestionChannel.BUBBLE -> {
+                lastSuggestionAt = now
+                showBubble(latest)
+            }
+        }
+    }
+
+    private fun showBubble(candidate: ImageCandidate) {
+        bubble?.dismiss()
+        val contentUri = ContentUris.withAppendedId(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, candidate.id)
+        val overlay = SuggestionBubbleOverlay(
+            context = this,
+            onTranslate = {
+                val openIntent = Intent(this, MainActivity::class.java).apply {
+                    action = Intent.ACTION_SEND
+                    type = "image/*"
+                    putExtra(Intent.EXTRA_STREAM, contentUri)
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                try {
+                    startActivity(openIntent)
+                } catch (_: RuntimeException) {
+                    // Ignore launch failures; suggestion remains dismissible.
+                }
+            },
+            onPauseToday = {
+                prefs.pauseToday()
+                bubble = null
+            },
+            onDismiss = { bubble = null },
+        )
+        bubble = overlay
+        overlay.show()
     }
 
     @SuppressLint("MissingPermission")
@@ -237,7 +295,6 @@ class ScreenshotWatchService : Service() {
         private const val REQUEST_STATUS = 3
         private const val REQUEST_TOGGLE = 4
         private const val REQUEST_STOP = 5
-        private const val SUGGESTION_CAP_MS = 20_000L
 
         @Volatile
         var running: Boolean = false

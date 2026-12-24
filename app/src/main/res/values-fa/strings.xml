@@ -185,4 +185,8 @@
     <string name="screenshot_oem_huawei">هواوی ممکن است ناظر را متوقف کند: فعالیت پس‌زمینه و اجرای دستی را اجازه بده.</string>
     <string name="screenshot_oem_other">اگر پیشنهادها قطع شد، ترجمک را در تنظیمات سیستم از بهینه‌سازی باتری خارج کن.</string>
     <string name="screenshot_open_app_settings">باز کردن تنظیمات برنامه</string>
+    <string name="suggestion_bubble_text">ترجمه کنم؟</string>
+    <string name="suggestion_overlay_title">حباب روی اسکرین‌شات</string>
+    <string name="suggestion_overlay_desc">به مجوز نمایش روی برنامه‌ها نیاز دارد. اگر رد شود، پیشنهادها با اعلان می‌آیند.</string>
+    <string name="suggestion_overlay_grant">اجازه نمایش روی برنامه‌ها</string>
 </resources>
