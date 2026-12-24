@@ -130,6 +130,8 @@ fun TarjomakApp(
     onReplayOnboarding: () -> Unit,
     direction: TranslationDirection = TranslationDirection.EN_FA,
     onDirectionChange: (TranslationDirection) -> Unit = {},
+    highContrast: Boolean = false,
+    onHighContrastChange: (Boolean) -> Unit = {},
     externalImport: ShareImport? = null,
     onExternalImportConsumed: () -> Unit = {},
     command: AppCommand = AppCommand.NONE,
@@ -138,6 +140,7 @@ fun TarjomakApp(
     ProvideLocalizedContent(language) {
         TarjomakTheme(
             darkTheme = androidx.compose.foundation.isSystemInDarkTheme(),
+            highContrast = highContrast,
             reducedMotion = reducedMotion,
         ) {
             if (!onboardingDone) {
@@ -151,6 +154,8 @@ fun TarjomakApp(
                     onReplayOnboarding = onReplayOnboarding,
                     direction = direction,
                     onDirectionChange = onDirectionChange,
+                    highContrast = highContrast,
+                    onHighContrastChange = onHighContrastChange,
                     externalImport = externalImport,
                     onExternalImportConsumed = onExternalImportConsumed,
                     command = command,
@@ -170,6 +175,8 @@ private fun MainShell(
     onReplayOnboarding: () -> Unit,
     direction: TranslationDirection,
     onDirectionChange: (TranslationDirection) -> Unit,
+    highContrast: Boolean,
+    onHighContrastChange: (Boolean) -> Unit,
     externalImport: ShareImport?,
     onExternalImportConsumed: () -> Unit,
     command: AppCommand,
@@ -261,6 +268,8 @@ private fun MainShell(
                         onReducedMotionChange = onReducedMotionChange,
                         onReplayOnboarding = onReplayOnboarding,
                         onOpenPrivacy = { privacyOpen = true },
+                        highContrast = highContrast,
+                        onHighContrastChange = onHighContrastChange,
                     )
                 }
             }
@@ -330,6 +339,8 @@ private sealed interface OcrUiState {
 private fun HomeScreen(
     direction: TranslationDirection,
     onDirectionChange: (TranslationDirection) -> Unit,
+    highContrast: Boolean,
+    onHighContrastChange: (Boolean) -> Unit,
     externalImport: ShareImport?,
     onExternalImportConsumed: () -> Unit,
     onAction: () -> Unit,
@@ -1078,6 +1089,8 @@ private fun SettingsScreen(
     onReducedMotionChange: (Boolean) -> Unit,
     onReplayOnboarding: () -> Unit,
     onOpenPrivacy: () -> Unit,
+    highContrast: Boolean,
+    onHighContrastChange: (Boolean) -> Unit,
 ) {
     val context = LocalContext.current
     val settingsStore = remember { SettingsStore(context) }
@@ -1148,6 +1161,25 @@ private fun SettingsScreen(
                     )
                 }
                 Switch(checked = reducedMotion, onCheckedChange = onReducedMotionChange)
+            }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 18.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.settings_high_contrast),
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    Text(
+                        text = stringResource(R.string.settings_high_contrast_desc),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Switch(checked = highContrast, onCheckedChange = onHighContrastChange)
             }
         }
 

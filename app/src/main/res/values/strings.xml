@@ -266,4 +266,9 @@
     <string name="privacy_delete_confirm_title">Delete all personal data?</string>
     <string name="privacy_delete_confirm_body">This deletes history, glossary, cached exports and images from this phone. Installed model packs are kept.</string>
     <string name="privacy_delete_done">Personal data deleted</string>
+    <string name="settings_high_contrast">High contrast</string>
+    <string name="settings_high_contrast_desc">Use stronger foreground and background contrast.</string>
+    <string name="a11y_block_original">Original: %1$s</string>
+    <string name="a11y_block_translation">Translation: %1$s</string>
+    <string name="a11y_block_confidence">Confidence: %1$d percent</string>
 </resources>

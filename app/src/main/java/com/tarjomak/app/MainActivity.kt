@@ -32,6 +32,7 @@ class MainActivity : ComponentActivity() {
             var reducedMotion by remember { mutableStateOf(store.reducedMotion) }
             var onboardingDone by remember { mutableStateOf(store.onboardingDone) }
             var direction by remember { mutableStateOf(store.direction) }
+            var highContrast by remember { mutableStateOf(store.highContrast) }
             LaunchedEffect(pendingCommand) {
                 if (pendingCommand == AppCommand.TOGGLE_SUGGESTIONS) {
                     val next = !store.suggestionEnabled
@@ -68,6 +69,11 @@ class MainActivity : ComponentActivity() {
                 onDirectionChange = {
                     direction = it
                     store.direction = it
+                },
+                highContrast = highContrast,
+                onHighContrastChange = {
+                    highContrast = it
+                    store.highContrast = it
                 },
                 externalImport = pendingShare,
                 onExternalImportConsumed = { pendingShare = null },

@@ -21,6 +21,7 @@ import kotlin.math.abs
 /** Spring-animated suggestion bubble drawn with SYSTEM_ALERT_WINDOW. */
 class SuggestionBubbleOverlay(
     context: Context,
+    private val reducedMotion: Boolean = false,
     private val onTranslate: () -> Unit,
     private val onPauseToday: () -> Unit,
     private val onDismiss: () -> Unit,
@@ -98,19 +99,22 @@ class SuggestionBubbleOverlay(
             x = (12 * density).toInt()
             y = (120 * density).toInt()
         }
-        layout.scaleX = 0.72f
-        layout.scaleY = 0.72f
+        if (reducedMotion) {
+            layout.scaleX = 1f
+            layout.scaleY = 1f
+        } else {
+            layout.scaleX = 0.72f
+            layout.scaleY = 0.72f
+        }
         layout.alpha = 0f
         try {
             windowManager.addView(layout, params)
             view = layout
-            layout.animate()
-                .alpha(1f)
-                .scaleX(1f)
-                .scaleY(1f)
-                .setDuration(350)
-                .setInterpolator(OvershootInterpolator(1.2f))
-                .start()
+            val animation = layout.animate().alpha(1f)
+            if (!reducedMotion) {
+                animation.scaleX(1f).scaleY(1f).setInterpolator(OvershootInterpolator(1.2f))
+            }
+            animation.setDuration(if (reducedMotion) 120L else 350L).start()
             handler.postDelayed({ dismiss() }, AUTO_DISMISS_MS)
         } catch (_: RuntimeException) {
             view = null

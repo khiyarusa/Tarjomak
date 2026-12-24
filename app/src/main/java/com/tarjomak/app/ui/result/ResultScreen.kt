@@ -68,6 +68,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -79,6 +81,7 @@ import com.tarjomak.app.translate.EnFaTranslator
 import com.tarjomak.app.translate.FaEnTranslator
 import com.tarjomak.app.translate.TranslationDirection
 import com.tarjomak.app.translate.Translator
+import com.tarjomak.app.ui.accessibility.AccessibilityPolicy
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 
@@ -304,6 +307,13 @@ fun ResultScreen(result: ResultData, onClose: () -> Unit) {
                     Card(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .semantics {
+                                contentDescription = AccessibilityPolicy.blockingDescription(
+                                    block.original,
+                                    block.translated,
+                                    AccessibilityPolicy.confidencePercent(block.confidence),
+                                )
+                            }
                             .clickable { selected = block },
                         shape = RoundedCornerShape(18.dp),
                     ) {
@@ -419,6 +429,13 @@ fun ResultScreen(result: ResultData, onClose: () -> Unit) {
                                         .offset(x = cardOffsetX, y = cardOffsetY)
                                         .width(cardWidth)
                                         .heightIn(min = cardHeight)
+                                        .semantics {
+                                            contentDescription = AccessibilityPolicy.blockingDescription(
+                                                block.original,
+                                                block.translated,
+                                                AccessibilityPolicy.confidencePercent(block.confidence),
+                                            )
+                                        }
                                         .then(if (peek) Modifier else Modifier.clickable { selected = block }),
                                     shape = RoundedCornerShape(8.dp),
                                     color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),

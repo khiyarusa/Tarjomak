@@ -266,4 +266,9 @@
     <string name="privacy_delete_confirm_title">همه داده‌های شخصی حذف شود؟</string>
     <string name="privacy_delete_confirm_body">این کار تاریخچه، واژه‌نامه، خروجی‌های کش و تصاویر را از این گوشی پاک می‌کند. بسته‌های مدل نصب‌شده می‌مانند.</string>
     <string name="privacy_delete_done">داده‌های شخصی حذف شد</string>
+    <string name="settings_high_contrast">کنتراست بالا</string>
+    <string name="settings_high_contrast_desc">از کنتراست قوی‌تر متن و پس‌زمینه استفاده کن.</string>
+    <string name="a11y_block_original">متن اصلی: %1$s</string>
+    <string name="a11y_block_translation">ترجمه: %1$s</string>
+    <string name="a11y_block_confidence">اطمینان: %1$d درصد</string>
 </resources>

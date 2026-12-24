@@ -266,4 +266,9 @@
     <string name="privacy_delete_confirm_title">Удалить все личные данные?</string>
     <string name="privacy_delete_confirm_body">Будут удалены история, глоссарий, кэш экспорта и изображения с телефона. Установленные пакеты моделей сохранятся.</string>
     <string name="privacy_delete_done">Личные данные удалены</string>
+    <string name="settings_high_contrast">Высокий контраст</string>
+    <string name="settings_high_contrast_desc">Использовать более сильный контраст текста и фона.</string>
+    <string name="a11y_block_original">Оригинал: %1$s</string>
+    <string name="a11y_block_translation">Перевод: %1$s</string>
+    <string name="a11y_block_confidence">Уверенность: %1$d процентов</string>
 </resources>

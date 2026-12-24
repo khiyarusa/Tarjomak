@@ -47,6 +47,10 @@ class SettingsStore(context: Context) {
         get() = prefs.getBoolean(KEY_SUGGESTION_ENABLED, false)
         set(value) = prefs.edit().putBoolean(KEY_SUGGESTION_ENABLED, value).apply()
 
+    var highContrast: Boolean
+        get() = prefs.getBoolean(KEY_HIGH_CONTRAST, false)
+        set(value) = prefs.edit().putBoolean(KEY_HIGH_CONTRAST, value).apply()
+
     var bubbleOverlayEnabled: Boolean
         get() = prefs.getBoolean(KEY_BUBBLE_OVERLAY, true)
         set(value) = prefs.edit().putBoolean(KEY_BUBBLE_OVERLAY, value).apply()
@@ -88,6 +92,7 @@ class SettingsStore(context: Context) {
         const val KEY_SAVE_IMAGES = "save_images_in_history"
         const val KEY_BIOMETRIC_LOCK = "biometric_lock"
         const val KEY_SUGGESTION_ENABLED = "suggestion_enabled"
+        const val KEY_HIGH_CONTRAST = "high_contrast"
         const val KEY_BUBBLE_OVERLAY = "bubble_overlay_enabled"
         const val KEY_QUIET_START = "quiet_hours_start"
         const val KEY_QUIET_END = "quiet_hours_end"

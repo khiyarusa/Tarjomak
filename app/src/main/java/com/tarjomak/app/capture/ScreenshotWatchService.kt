@@ -167,6 +167,7 @@ class ScreenshotWatchService : Service() {
         val contentUri = ContentUris.withAppendedId(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, candidate.id)
         val overlay = SuggestionBubbleOverlay(
             context = this,
+            reducedMotion = prefs.reducedMotion,
             onTranslate = {
                 val openIntent = Intent(this, MainActivity::class.java).apply {
                     action = Intent.ACTION_SEND
