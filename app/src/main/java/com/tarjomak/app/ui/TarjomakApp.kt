@@ -120,6 +120,7 @@ import com.tarjomak.app.ui.ds2.ComponentGalleryScreen
 import com.tarjomak.app.ui.ds2.DsButton
 import com.tarjomak.app.ui.ds2.DsCard
 import com.tarjomak.app.ui.ds2.ShimmerBox
+import com.tarjomak.app.ui.online.OnlineProvidersScreen
 import com.tarjomak.app.ui.result.ResultScreen
 import com.tarjomak.app.ui.navigation.AppDestination
 import com.tarjomak.app.ui.theme.LocalLightMode
@@ -204,6 +205,7 @@ private fun MainShell(
     var privacyOpen by remember { mutableStateOf(false) }
     var languagePickerOpen by remember { mutableStateOf(false) }
     var galleryOpen by remember { mutableStateOf(false) }
+    var onlineOpen by remember { mutableStateOf(false) }
     val reduced = LocalReducedMotion.current
     val enterMs = motionDuration(reduced, 260)
 
@@ -237,6 +239,10 @@ private fun MainShell(
     }
     if (galleryOpen) {
         ComponentGalleryScreen(onClose = { galleryOpen = false })
+        return
+    }
+    if (onlineOpen) {
+        OnlineProvidersScreen(onClose = { onlineOpen = false })
         return
     }
 
@@ -285,6 +291,7 @@ private fun MainShell(
                         onOpenLanguagePicker = { languagePickerOpen = true },
                         onOpenBatch = { batchOpen = true },
                         onOpenGallery = { galleryOpen = true },
+                        onOpenOnline = { onlineOpen = true },
                         highContrast = highContrast,
                         onHighContrastChange = onHighContrastChange,
                     )
@@ -1173,6 +1180,7 @@ private fun SettingsScreen(
     onOpenLanguagePicker: () -> Unit,
     onOpenBatch: () -> Unit,
     onOpenGallery: () -> Unit,
+    onOpenOnline: () -> Unit,
     highContrast: Boolean,
     onHighContrastChange: (Boolean) -> Unit,
 ) {
@@ -1367,6 +1375,13 @@ private fun SettingsScreen(
             shape = RoundedCornerShape(16.dp),
         ) {
             Text(stringResource(R.string.settings_component_gallery))
+        }
+        OutlinedButton(
+            onClick = onOpenOnline,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+            shape = RoundedCornerShape(16.dp),
+        ) {
+            Text(stringResource(R.string.settings_online_providers))
         }
 
         SectionTitle(stringResource(R.string.settings_about))

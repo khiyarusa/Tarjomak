@@ -114,6 +114,19 @@ class TranslationPipelineTest {
     }
 
     @Test
+    fun cacheKeyInvalidatesWhenGlossaryVersionChanges() = runBlocking {
+        val translator = FakeTranslator()
+        val cache = InMemoryTranslationCache()
+        val pipeline = TranslationPipeline(cache)
+        val base = input(listOf("hello"))
+        pipeline.run(base.copy(glossaryVersion = "1"), translator).toList()
+        val callsAfterFirst = translator.calls
+        val updated = pipeline.run(base.copy(glossaryVersion = "2"), translator).toList()
+        assertFalse((updated.last() as PipelineEvent.Finished).fromCache)
+        assertTrue(translator.calls > callsAfterFirst)
+    }
+
+    @Test
     fun cacheEvictsOldEntries() {
         val cache = InMemoryTranslationCache(maxEntries = 2)
         cache.put("a", emptyList())
