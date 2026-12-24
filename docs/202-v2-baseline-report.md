@@ -10,7 +10,7 @@
 - Offline merged manifest: no INTERNET/ACCESS_NETWORK_STATE/WIFI/AD_ID (explicit `tools:node="remove"` for ML Kit transitive permissions); active permissions: FGS/dataSync, POST_NOTIFICATIONS, READ_MEDIA_IMAGES, READ_MEDIA_VISUAL_USER_SELECTED, READ_EXTERNAL_STORAGE (≤32), SYSTEM_ALERT_WINDOW.
 - Components: MainActivity, ScreenshotWatchService (dataSync FGS), SuggestionActionReceiver, TarjomakTileService, TarjomakWidgetProvider, FileProvider.
 - v1 Release artifact: `tarjomak-offline-1.0.0-arm64.apk`, SHA-256 `e3a67da100d96499b3008f1b58e9aa57412e49f935197f0a0a37f613695133e1` (v1 release run 51487961724).
-- Stage-70 CI-measured offline debug APK: **filled from CI artifact `v2-baseline`** (see PROGRESS stage 70 evidence).
+- Stage-70 CI-measured offline debug APK arm64: **30.14 MB** (31,599,933 bytes, SHA-256 `44fa08569f9efbc00261dd72c20152aa0b1aabed61c9da71403aae53cfb8e954`) — CI run 51523955395, artifact `v2-baseline`; visual snapshots artifact `visual-snapshots` (180 SVG snapshots).
 
 ## Inventory: keep / simplify / hide-behind-advanced / delete
 | Surface | Decision | Reason |
