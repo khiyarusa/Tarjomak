@@ -3,6 +3,7 @@
 //! Android owns UI/service/overlay concerns; this crate owns pure text,
 //! layout and policy logic that can be tested on CI without an emulator.
 
+pub mod catalog;
 pub mod glossary;
 pub mod grouping;
 pub mod normalize;
