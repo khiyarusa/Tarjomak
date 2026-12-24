@@ -200,4 +200,10 @@
     <string name="permission_open_settings">Открыть настройки системы</string>
     <string name="permission_close">Закрыть</string>
     <string name="permission_zero_mode_hint">Режим без разрешений по-прежнему полностью доступен.</string>
+    <string name="shortcut_translate_image">Перевести скриншот</string>
+    <string name="shortcut_translate_text">Перевести текст</string>
+    <string name="shortcut_toggle_suggestions">Вкл/выкл предложения</string>
+    <string name="widget_description">Быстрый перевод скриншота</string>
+    <string name="quick_tile_label">Tarjomak</string>
+    <string name="quick_tile_description">Перевести текст</string>
 </resources>

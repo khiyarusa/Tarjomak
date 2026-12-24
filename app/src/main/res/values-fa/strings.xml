@@ -200,4 +200,10 @@
     <string name="permission_open_settings">باز کردن تنظیمات سیستم</string>
     <string name="permission_close">بستن</string>
     <string name="permission_zero_mode_hint">حالت بدون مجوز همچنان کامل در دسترس است.</string>
+    <string name="shortcut_translate_image">ترجمه اسکرین‌شات</string>
+    <string name="shortcut_translate_text">ترجمه متن</string>
+    <string name="shortcut_toggle_suggestions">روشن/خاموش پیشنهادها</string>
+    <string name="widget_description">ترجمه سریع اسکرین‌شات</string>
+    <string name="quick_tile_label">ترجمک</string>
+    <string name="quick_tile_description">ترجمه متن</string>
 </resources>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="translate_image"
+        android:enabled="true"
+        android:icon="@drawable/ic_stat_tarjomak"
+        android:shortcutShortLabel="@string/shortcut_translate_image"
+        android:shortcutLongLabel="@string/shortcut_translate_image">
+        <intent
+            android:action="com.tarjomak.app.action.IMPORT_IMAGE"
+            android:targetPackage="com.tarjomak.app"
+            android:targetClass="com.tarjomak.app.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="translate_text"
+        android:enabled="true"
+        android:icon="@drawable/ic_stat_tarjomak"
+        android:shortcutShortLabel="@string/shortcut_translate_text"
+        android:shortcutLongLabel="@string/shortcut_translate_text">
+        <intent
+            android:action="com.tarjomak.app.action.TRANSLATE_TEXT"
+            android:targetPackage="com.tarjomak.app"
+            android:targetClass="com.tarjomak.app.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="toggle_suggestions"
+        android:enabled="true"
+        android:icon="@drawable/ic_stat_tarjomak"
+        android:shortcutShortLabel="@string/shortcut_toggle_suggestions"
+        android:shortcutLongLabel="@string/shortcut_toggle_suggestions">
+        <intent
+            android:action="com.tarjomak.app.action.TOGGLE_SUGGESTIONS"
+            android:targetPackage="com.tarjomak.app"
+            android:targetClass="com.tarjomak.app.MainActivity" />
+    </shortcut>
+</shortcuts>

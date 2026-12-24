@@ -96,6 +96,7 @@ import com.tarjomak.app.ocr.MlKitLatinEngine
 import com.tarjomak.app.ocr.OcrImageInput
 import com.tarjomak.app.ocr.OcrOutcome
 import com.tarjomak.app.ocr.OcrResult
+import com.tarjomak.app.quick.AppCommand
 import com.tarjomak.app.translate.EnFaTranslator
 import com.tarjomak.app.translate.FaEnTranslator
 import com.tarjomak.app.translate.GlossaryHookTerm
@@ -130,6 +131,8 @@ fun TarjomakApp(
     onDirectionChange: (TranslationDirection) -> Unit = {},
     externalImport: ShareImport? = null,
     onExternalImportConsumed: () -> Unit = {},
+    command: AppCommand = AppCommand.NONE,
+    onCommandConsumed: () -> Unit = {},
 ) {
     ProvideLocalizedContent(language) {
         TarjomakTheme(
@@ -149,6 +152,8 @@ fun TarjomakApp(
                     onDirectionChange = onDirectionChange,
                     externalImport = externalImport,
                     onExternalImportConsumed = onExternalImportConsumed,
+                    command = command,
+                    onCommandConsumed = onCommandConsumed,
                 )
             }
         }
@@ -166,6 +171,8 @@ private fun MainShell(
     onDirectionChange: (TranslationDirection) -> Unit,
     externalImport: ShareImport?,
     onExternalImportConsumed: () -> Unit,
+    command: AppCommand,
+    onCommandConsumed: () -> Unit,
 ) {
     var destination by rememberSaveable { mutableStateOf(AppDestination.HOME) }
     var resultScreen by remember { mutableStateOf<ResultData?>(null) }
@@ -218,6 +225,8 @@ private fun MainShell(
                         onExternalImportConsumed = onExternalImportConsumed,
                         onAction = showPlaceholder,
                         onOpenResult = { resultScreen = it },
+                        command = command,
+                        onCommandConsumed = onCommandConsumed,
                     )
                     AppDestination.HISTORY -> HistoryScreen()
                     AppDestination.GLOSSARY -> GlossaryScreen()
@@ -300,6 +309,8 @@ private fun HomeScreen(
     onExternalImportConsumed: () -> Unit,
     onAction: () -> Unit,
     onOpenResult: (ResultData) -> Unit,
+    command: AppCommand,
+    onCommandConsumed: () -> Unit,
 ) {
     val reduced = LocalReducedMotion.current
     val palette = MaterialTheme.colorScheme
@@ -348,6 +359,15 @@ private fun HomeScreen(
                 )
             }
         }
+    }
+
+    LaunchedEffect(command) {
+        when (command) {
+            AppCommand.IMPORT_IMAGE -> launchPicker()
+            AppCommand.TRANSLATE_TEXT -> pasteClipboard()
+            AppCommand.TOGGLE_SUGGESTIONS, AppCommand.NONE -> Unit
+        }
+        if (command != AppCommand.NONE) onCommandConsumed()
     }
 
     LaunchedEffect(externalImport) {

@@ -4,28 +4,46 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.tarjomak.app.capture.AppVisibility
+import com.tarjomak.app.capture.ScreenshotWatchService
 import com.tarjomak.app.data.SettingsStore
 import com.tarjomak.app.importer.ShareImport
+import com.tarjomak.app.quick.AppCommand
+import com.tarjomak.app.quick.QuickActionRouter
 import com.tarjomak.app.importer.ShareImportParser
 import com.tarjomak.app.ui.TarjomakApp
 
 class MainActivity : ComponentActivity() {
     private var pendingShare by mutableStateOf<ShareImport?>(null)
+    private var pendingCommand by mutableStateOf(AppCommand.NONE)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         pendingShare = ShareImportParser.parse(intent)
+        pendingCommand = QuickActionRouter.commandForAction(intent?.action)
         val store = SettingsStore(this)
         setContent {
             var language by remember { mutableStateOf(store.initialLanguage()) }
             var reducedMotion by remember { mutableStateOf(store.reducedMotion) }
             var onboardingDone by remember { mutableStateOf(store.onboardingDone) }
             var direction by remember { mutableStateOf(store.direction) }
+            LaunchedEffect(pendingCommand) {
+                if (pendingCommand == AppCommand.TOGGLE_SUGGESTIONS) {
+                    val next = !store.suggestionEnabled
+                    store.suggestionEnabled = next
+                    if (next) {
+                        ScreenshotWatchService.start(applicationContext)
+                    } else {
+                        ScreenshotWatchService.stop(applicationContext)
+                    }
+                    pendingCommand = AppCommand.NONE
+                }
+            }
             TarjomakApp(
                 language = language,
                 onLanguageChange = {
@@ -53,6 +71,8 @@ class MainActivity : ComponentActivity() {
                 },
                 externalImport = pendingShare,
                 onExternalImportConsumed = { pendingShare = null },
+                command = pendingCommand,
+                onCommandConsumed = { pendingCommand = AppCommand.NONE },
             )
         }
     }
@@ -71,5 +91,6 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         pendingShare = ShareImportParser.parse(intent)
+        pendingCommand = QuickActionRouter.commandForAction(intent?.action)
     }
 }
