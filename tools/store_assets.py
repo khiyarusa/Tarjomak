@@ -59,6 +59,9 @@ def collect(screens_dir: pathlib.Path, out_dir: pathlib.Path) -> dict:
         })
     if missing:
         raise SystemExit(f"missing emulator screenshots for locales: {missing}")
+    unique_hashes = {a["sha256"] for a in assets}
+    if len(unique_hashes) != len(LOCALES):
+        raise SystemExit("identical screenshots across locales: locale switch likely failed")
     manifest = {
         "schema": 1,
         "stage": 78,

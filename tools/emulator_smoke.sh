@@ -9,6 +9,8 @@ test -n "$APK"
 adb install -r "$APK"
 if [ "$LOCALE" != "en" ]; then
   adb shell cmd locale set-app-locales --user 0 com.tarjomak.app "$LOCALE_TAG"
+  # Seed the in-app language preference (same value the Settings picker writes) before first launch.
+  printf '<map><string name="ui_language">%s</string></map>' "$LOCALE" | adb shell "run-as com.tarjomak.app sh -c 'mkdir -p shared_prefs; cat > shared_prefs/tarjomak_settings.xml'"
 fi
 adb shell am force-stop com.tarjomak.app
 adb shell am start -W -n com.tarjomak.app/.MainActivity
