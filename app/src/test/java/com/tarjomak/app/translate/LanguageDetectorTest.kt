@@ -12,6 +12,7 @@ class LanguageDetectorTest {
         assertEquals(DetectedLanguage.RU, LanguageDetector.detect("Привет мир"))
         assertEquals(DetectedLanguage.EN, LanguageDetector.detect("Hello world"))
         assertEquals(DetectedLanguage.FA, LanguageDetector.detect("سلام hello"))
+        assertEquals(DetectedLanguage.RU, LanguageDetector.detect("abc سلام Привет"))
         assertEquals(DetectedLanguage.EN, LanguageDetector.detect(""))
         assertEquals(3, LanguageDetector.counts("abc سلام Привет").latin)
         assertEquals(4, LanguageDetector.counts("abc سلام Привет").persian)
