@@ -5,6 +5,7 @@
 
 pub mod arabic_ocr;
 pub mod catalog;
+pub mod cyrillic_ocr;
 pub mod flavor;
 pub mod glossary;
 pub mod grouping;

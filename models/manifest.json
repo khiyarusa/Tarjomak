@@ -116,7 +116,8 @@
       "modelLicense": "verify-at-integration",
       "evidence": "docs/ocr-persian-spike.md",
       "adapter": "rust ppocr prep/CTC + ONNX Runtime Android target",
-      "arabicTuning": "stage-47-ready-gate-pending"
+      "arabicTuning": "stage-47-ready-gate-pending",
+      "cyrillicTuning": "stage-48-ready-gate-pending"
     },
     {
       "id": "tesseract",
@@ -127,7 +128,8 @@
       ],
       "license": "Apache-2.0",
       "evidence": "docs/ocr-persian-spike.md",
-      "arabicTuning": "stage-47-fallback-tuned-gate-pending"
+      "arabicTuning": "stage-47-fallback-tuned-gate-pending",
+      "cyrillicTuning": "stage-48-fallback-tuned-gate-pending"
     }
   ],
   "decisionGates": [
@@ -139,8 +141,8 @@
     },
     {
       "id": "ru-image-ocr",
-      "status": "planned",
-      "reason": "stage 48 Cyrillic OCR pack",
+      "status": "gate-closed",
+      "reason": "stage-48 measured gate not passed; text/clipboard import only",
       "evidence": "docs/ocr-persian-spike.md"
     }
   ],
