@@ -1,5 +1,6 @@
 package com.tarjomak.app.ui
 
+import android.graphics.Bitmap
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -177,6 +178,7 @@ private fun MainShell(
     var destination by rememberSaveable { mutableStateOf(AppDestination.HOME) }
     var resultScreen by remember { mutableStateOf<ResultData?>(null) }
     var textTranslateOpen by remember { mutableStateOf(false) }
+    var cropBitmap by remember { mutableStateOf<Bitmap?>(null) }
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val placeholderText = stringResource(R.string.screen_placeholder)
@@ -197,6 +199,10 @@ private fun MainShell(
     }
     if (textTranslateOpen) {
         TextTranslateScreen(onClose = { textTranslateOpen = false })
+        return
+    }
+    cropBitmap?.let { bitmap ->
+        CropScreen(bitmap = bitmap, direction = direction, onClose = { cropBitmap = null })
         return
     }
 
@@ -231,6 +237,7 @@ private fun MainShell(
                         onAction = showPlaceholder,
                         onOpenResult = { resultScreen = it },
                         onOpenTextTranslate = { textTranslateOpen = true },
+                        onOpenCrop = { cropBitmap = it },
                         command = command,
                         onCommandConsumed = onCommandConsumed,
                     )
@@ -316,6 +323,7 @@ private fun HomeScreen(
     onAction: () -> Unit,
     onOpenResult: (ResultData) -> Unit,
     onOpenTextTranslate: () -> Unit,
+    onOpenCrop: (Bitmap) -> Unit,
     command: AppCommand,
     onCommandConsumed: () -> Unit,
 ) {
@@ -657,6 +665,17 @@ private fun HomeScreen(
         )
 
         OcrStatusCard(state = ocrState)
+
+        val readyImage = (importState as? ImportUiState.ImageReady)?.image
+        if (readyImage != null) {
+            OutlinedButton(
+                onClick = { onOpenCrop(readyImage.bitmap) },
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+            ) {
+                Text(stringResource(R.string.action_crop_region))
+            }
+        }
 
         val progress = translationProgress
         if (progress != null) {

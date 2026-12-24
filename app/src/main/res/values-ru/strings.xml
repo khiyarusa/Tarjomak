@@ -218,4 +218,14 @@
     <string name="text_detected_fa">Определён персидский</string>
     <string name="text_detected_en">Определён английский</string>
     <string name="text_detected_ru">Определён русский</string>
+    <string name="action_crop_region">Обрезать и перевести область</string>
+    <string name="crop_title">Обрезка и перевод</string>
+    <string name="crop_hint">Проведите по изображению, чтобы отметить одну или несколько областей</string>
+    <string name="crop_translate_regions">Перевести области</string>
+    <string name="crop_clear">Очистить области</string>
+    <string name="crop_empty_error">Сначала отметьте хотя бы одну область</string>
+    <string name="crop_max_regions">Поддерживается до 8 областей</string>
+    <string name="crop_processing">Чтение областей…</string>
+    <string name="crop_result_title">Результат области</string>
+    <string name="crop_no_text">В отмеченных областях нет читаемого текста</string>
 </resources>

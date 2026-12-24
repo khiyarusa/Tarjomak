@@ -218,4 +218,14 @@
     <string name="text_detected_fa">Detected Persian</string>
     <string name="text_detected_en">Detected English</string>
     <string name="text_detected_ru">Detected Russian</string>
+    <string name="action_crop_region">Crop &amp; translate region</string>
+    <string name="crop_title">Crop and translate</string>
+    <string name="crop_hint">Drag on the image to mark one or more regions</string>
+    <string name="crop_translate_regions">Translate regions</string>
+    <string name="crop_clear">Clear regions</string>
+    <string name="crop_empty_error">Mark at least one region first</string>
+    <string name="crop_max_regions">Up to 8 regions are supported</string>
+    <string name="crop_processing">Reading regions…</string>
+    <string name="crop_result_title">Region result</string>
+    <string name="crop_no_text">No readable text in the marked regions</string>
 </resources>

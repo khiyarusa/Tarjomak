@@ -218,4 +218,14 @@
     <string name="text_detected_fa">فارسی تشخیص داده شد</string>
     <string name="text_detected_en">انگلیسی تشخیص داده شد</string>
     <string name="text_detected_ru">روسی تشخیص داده شد</string>
+    <string name="action_crop_region">برش و ترجمه ناحیه</string>
+    <string name="crop_title">برش و ترجمه</string>
+    <string name="crop_hint">روی تصویر بکش تا یک یا چند ناحیه را مشخص کنی</string>
+    <string name="crop_translate_regions">ترجمه ناحیه‌ها</string>
+    <string name="crop_clear">پاک کردن ناحیه‌ها</string>
+    <string name="crop_empty_error">اول حداقل یک ناحیه را مشخص کن</string>
+    <string name="crop_max_regions">حداکثر ۸ ناحیه پشتیبانی می‌شود</string>
+    <string name="crop_processing">در حال خواندن ناحیه‌ها…</string>
+    <string name="crop_result_title">نتیجه ناحیه</string>
+    <string name="crop_no_text">در ناحیه‌های مشخص‌شده متن خوانایی نیست</string>
 </resources>
