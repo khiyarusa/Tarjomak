@@ -56,6 +56,10 @@ jobs:
         run: python3 tools/check_i18n.py
       - name: Pack builder self-test
         run: python3 tools/build_pack.py --self-test
+      - name: Corpus manifest and gate checks
+        run: |
+          python3 tools/corpus_gate.py --validate-manifest --manifest corpus/quality_manifest.json
+          python3 tools/corpus_gate.py --self-test
 
   rust:
     needs: changes
