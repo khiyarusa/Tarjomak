@@ -10,12 +10,12 @@ class OwnExportRegistry(context: Context) {
     fun markExport(id: Long? = null, path: String? = null) {
         val editor = prefs.edit()
         if (id != null) {
-            val existing = prefs.getStringSet(KEY_IDS, emptySet()).orEmpty().toMutableSet()
+            val existing = prefs.getStringSet(KEY_IDS, emptySet()).orEmpty().toMutableList()
             existing.add(id.toString())
             editor.putStringSet(KEY_IDS, existing.takeLast(200).toSet())
         }
         if (!path.isNullOrBlank()) {
-            val existing = prefs.getStringSet(KEY_PATHS, emptySet()).orEmpty().toMutableSet()
+            val existing = prefs.getStringSet(KEY_PATHS, emptySet()).orEmpty().toMutableList()
             existing.add(path)
             editor.putStringSet(KEY_PATHS, existing.takeLast(200).toSet())
         }
