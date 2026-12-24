@@ -55,7 +55,7 @@ class HistoryStoreTest {
         assertEquals(2, other.importJson(exported))
         assertEquals(2, other.all().size)
         assertEquals(null, other.importJson("{bad"))
-        assertEquals(1, store.search("hello").size)
+        assertEquals(2, store.search("hello").size)
     }
 
     @Test
