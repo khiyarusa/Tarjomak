@@ -54,10 +54,15 @@ class HistoryStore(private val file: File) {
         return item
     }
 
-    fun search(query: String = "", favoritesOnly: Boolean = false): List<HistoryItem> {
+    fun search(
+        query: String = "",
+        favoritesOnly: Boolean = false,
+        direction: String? = null,
+    ): List<HistoryItem> {
         val needle = query.trim()
         return items.asSequence()
             .filter { !favoritesOnly || it.favorite }
+            .filter { direction.isNullOrBlank() || it.direction == direction }
             .filter { item ->
                 needle.isEmpty() ||
                     item.originalText.contains(needle, ignoreCase = true) ||
@@ -88,6 +93,85 @@ class HistoryStore(private val file: File) {
     fun deleteAll() {
         items = emptyList()
         save()
+    }
+
+    fun pruneOlderThan(cutoffMs: Long): Int {
+        val kept = items.filter { it.createdAt >= cutoffMs }
+        val removed = items.size - kept.size
+        if (removed > 0) {
+            items = kept
+            save()
+        }
+        return removed
+    }
+
+    fun sizeBytes(): Long = if (file.isFile) file.length() else 0L
+
+    fun restore(item: HistoryItem): HistoryItem? {
+        val restored = add(
+            originalText = item.originalText,
+            translatedText = item.translatedText,
+            direction = item.direction,
+            ocrVersion = item.ocrVersion,
+            modelVersion = item.modelVersion,
+            imageRef = item.imageRef,
+            id = item.id,
+            createdAt = item.createdAt,
+        ) ?: return null
+        if (item.favorite) toggleFavorite(restored.id)
+        return restored.copy(favorite = item.favorite)
+    }
+
+    fun exportJson(): String {
+        val array = JSONArray()
+        items.forEach { item ->
+            array.put(
+                JSONObject()
+                    .put("id", item.id)
+                    .put("createdAt", item.createdAt)
+                    .put("direction", item.direction)
+                    .put("originalText", item.originalText)
+                    .put("translatedText", item.translatedText)
+                    .put("favorite", item.favorite)
+                    .put("ocrVersion", item.ocrVersion)
+                    .put("modelVersion", item.modelVersion)
+                    .put("imageRef", item.imageRef ?: ""),
+            )
+        }
+        return JSONObject().put("schema", 1).put("items", array).toString(2)
+    }
+
+    fun importJson(json: String): Int? {
+        return try {
+            val root = JSONObject(json)
+            if (root.optInt("schema", -1) != 1) return null
+            val array = root.optJSONArray("items") ?: return null
+            if (array.length() > MAX_ITEMS) return null
+            var added = 0
+            for (i in 0 until array.length()) {
+                val obj = array.optJSONObject(i) ?: return null
+                val item = HistoryItem(
+                    id = obj.optString("id").ifBlank { UUID.randomUUID().toString() },
+                    createdAt = obj.optLong("createdAt", 0L),
+                    direction = obj.optString("direction"),
+                    originalText = obj.optString("originalText"),
+                    translatedText = obj.optString("translatedText"),
+                    favorite = obj.optBoolean("favorite", false),
+                    ocrVersion = obj.optString("ocrVersion"),
+                    modelVersion = obj.optString("modelVersion"),
+                    imageRef = obj.optString("imageRef").ifBlank { null },
+                )
+                if (item.originalText.isBlank() && item.translatedText.isBlank()) return null
+                if (items.none { it.id == item.id }) {
+                    items = (items + item).sortedByDescending { it.createdAt }.take(MAX_ITEMS)
+                    added += 1
+                }
+            }
+            save()
+            added
+        } catch (_: Exception) {
+            null
+        }
     }
 
     private fun load(): List<HistoryItem> {

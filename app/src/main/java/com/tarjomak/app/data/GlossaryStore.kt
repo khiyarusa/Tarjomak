@@ -39,6 +39,40 @@ class GlossaryStore(private val file: File) {
 
     fun all(): List<GlossaryEntry> = entries.sortedBy { it.createdAt }
 
+    fun search(query: String, direction: String? = null): List<GlossaryEntry> {
+        val needle = query.trim()
+        return entries
+            .filter { direction.isNullOrBlank() || it.direction == direction }
+            .filter {
+                needle.isEmpty() ||
+                    it.source.contains(needle, ignoreCase = true) ||
+                    it.target.contains(needle, ignoreCase = true)
+            }
+            .sortedBy { it.createdAt }
+    }
+
+    /** Resolves a conflict explicitly: user chose to replace the existing conflicting entry. */
+    fun replaceConflict(
+        existingId: String,
+        source: String,
+        target: String,
+        direction: String = GlossaryEntry.ANY_DIRECTION,
+        caseSensitive: Boolean = false,
+        editingId: String? = null,
+    ): GlossaryMutationResult {
+        val existing = entries.firstOrNull { it.id == existingId }
+            ?: return GlossaryMutationResult.Invalid("conflict_missing")
+        if (editingId != null && editingId != existing.id) {
+            if (!delete(existingId)) return GlossaryMutationResult.Invalid("conflict_delete")
+            return update(editingId, source, target, direction, caseSensitive)
+        }
+        if (editingId == null) {
+            if (!delete(existingId)) return GlossaryMutationResult.Invalid("conflict_delete")
+            return add(source, target, direction, caseSensitive)
+        }
+        return update(editingId, source, target, direction, caseSensitive)
+    }
+
     fun add(
         source: String,
         target: String,

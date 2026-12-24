@@ -62,6 +62,31 @@ class GlossaryStoreTest {
     }
 
     @Test
+    fun searchMatchesSourceAndTarget() {
+        val store = GlossaryStore(File(temp.root, "glossary.json"))
+        store.add("brand", "برند")
+        store.add("API", "رابط")
+        assertEquals(1, store.search("brand").size)
+        assertEquals(1, store.search("رابط").size)
+        assertEquals(2, store.search("").size)
+    }
+
+    @Test
+    fun directionFilterAndExplicitConflictReplacementWork() {
+        val store = GlossaryStore(File(temp.root, "glossary.json"))
+        store.add("API", "رابط", "en->fa", true)
+        store.add("cat", "گربه")
+        assertEquals(1, store.search("", "en->fa").size)
+        assertEquals(2, store.search("", null).size)
+        assertEquals(1, store.search("cat", "any").size)
+        val existing = store.search("API").single()
+        val replaced = store.replaceConflict(existing.id, "API", "رابط برنامه", "en->fa", true)
+        assertTrue(replaced is GlossaryMutationResult.Added)
+        assertEquals("رابط برنامه", store.all().first { it.source == "API" }.target)
+        assertTrue(store.replaceConflict("missing", "x", "y") is GlossaryMutationResult.Invalid)
+    }
+
+    @Test
     fun invalidEntriesAreRejected() {
         val store = GlossaryStore(File(temp.root, "glossary.json"))
         assertTrue(store.add("  ", "x") is GlossaryMutationResult.Invalid)

@@ -55,6 +55,14 @@ class SettingsStore(context: Context) {
         get() = prefs.getBoolean(KEY_RESPECT_DND, true)
         set(value) = prefs.edit().putBoolean(KEY_RESPECT_DND, value).apply()
 
+    var resultFontScale: Float
+        get() = prefs.getFloat(KEY_RESULT_FONT_SCALE, 1f).coerceIn(0.85f, 1.35f)
+        set(value) = prefs.edit().putFloat(KEY_RESULT_FONT_SCALE, value.coerceIn(0.85f, 1.35f)).apply()
+
+    var resultSideBySide: Boolean
+        get() = prefs.getBoolean(KEY_RESULT_SIDE_BY_SIDE, false)
+        set(value) = prefs.edit().putBoolean(KEY_RESULT_SIDE_BY_SIDE, value).apply()
+
     var bubbleOverlayEnabled: Boolean
         get() = prefs.getBoolean(KEY_BUBBLE_OVERLAY, true)
         set(value) = prefs.edit().putBoolean(KEY_BUBBLE_OVERLAY, value).apply()
@@ -78,6 +86,10 @@ class SettingsStore(context: Context) {
         prefs.edit().remove(KEY_PAUSED_DAY).apply()
     }
 
+    fun reset() {
+        prefs.edit().clear().apply()
+    }
+
     fun initialLanguage(): AppLanguage {
         val saved = prefs.getString(KEY_LANGUAGE, null)
         if (saved != null) {
@@ -98,6 +110,8 @@ class SettingsStore(context: Context) {
         const val KEY_SUGGESTION_ENABLED = "suggestion_enabled"
         const val KEY_HIGH_CONTRAST = "high_contrast"
         const val KEY_RESPECT_DND = "respect_dnd"
+        const val KEY_RESULT_FONT_SCALE = "result_font_scale"
+        const val KEY_RESULT_SIDE_BY_SIDE = "result_side_by_side"
         const val KEY_BUBBLE_OVERLAY = "bubble_overlay_enabled"
         const val KEY_QUIET_START = "quiet_hours_start"
         const val KEY_QUIET_END = "quiet_hours_end"

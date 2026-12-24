@@ -37,6 +37,9 @@ SCREENS = [
     ("component_gallery", "gallery_title", ["gallery_spacing_note", "gallery_primary", "gallery_loading"]),
     ("suggestion_bubble", "suggestion_bubble_text", ["suggestion_notification_body", "action_translate", "action_dismiss"]),
     ("reader", "result_title", ["result_original_label", "result_translation_label", "result_copy_translation"]),
+    ("settings_search", "settings_search_hint", ["settings_language_desc", "settings_help", "settings_section_translation"]),
+    ("history_active", "nav_history", ["history_storage_usage", "history_export_json", "history_prune_old"]),
+    ("glossary_active", "nav_glossary", ["glossary_active_chip", "glossary_search_hint", "glossary_conflict_replace"]),
 ]
 
 

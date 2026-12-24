@@ -37,6 +37,40 @@ class HistoryStoreTest {
     }
 
     @Test
+    fun directionFilterUndoRestoreAndExportImportRoundTrip() {
+        val store = HistoryStore(File(temp.root, "history.json"))
+        val a = store.add("Hello", "سلام", "EN_FA")!!
+        val b = store.add("سلام", "Hello", "FA_EN")!!
+        store.toggleFavorite(a.id)
+        assertEquals(1, store.search("", direction = "EN_FA").size)
+        assertEquals(2, store.search("", direction = null).size)
+        store.delete(a.id)
+        assertEquals(1, store.all().size)
+        val restored = store.restore(a)!!
+        assertEquals(2, store.all().size)
+        assertEquals(true, restored.favorite)
+        val exported = store.exportJson()
+        val other = HistoryStore(File(temp.root, "imported.json"))
+        assertEquals(2, other.importJson(exported))
+        assertEquals(2, other.all().size)
+        assertEquals(null, other.importJson("{bad"))
+        assertEquals(1, store.search("hello").size)
+    }
+
+    @Test
+    fun pruneOlderThanAndSizeBytesAreReported() {
+        val file = File(temp.root, "history.json")
+        val store = HistoryStore(file)
+        store.add("old", "قدیمی", "EN_FA", createdAt = 1_000L)
+        store.add("new", "جدید", "FA_EN", createdAt = 10_000L)
+        assertTrue(store.sizeBytes() > 0L)
+        assertEquals(1, store.pruneOlderThan(5_000L))
+        assertEquals(1, store.all().size)
+        assertEquals("new", store.all().single().originalText)
+        assertEquals(0, store.pruneOlderThan(5_000L))
+    }
+
+    @Test
     fun blankAndOversizedInputsAreHandled() {
         val store = HistoryStore(File(temp.root, "history.json"))
         assertEquals(null, store.add("  ", "  ", "EN_FA"))

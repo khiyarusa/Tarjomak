@@ -2,7 +2,10 @@ package com.tarjomak.app.ui.result
 
 import android.content.ClipData
 import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
+import android.print.PrintAttributes
+import android.print.PrintManager
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
@@ -28,9 +31,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.FormatSize
+import androidx.compose.material.icons.rounded.Print
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Undo
 import androidx.compose.material3.Button
@@ -76,9 +82,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import com.tarjomak.app.R
 import com.tarjomak.app.data.HistoryStore
+import com.tarjomak.app.data.SettingsStore
 import com.tarjomak.app.ocr.NormalizedBox
 import com.tarjomak.app.translate.EnFaTranslator
 import com.tarjomak.app.translate.FaEnTranslator
@@ -106,6 +114,42 @@ data class ResultData(
     val imageHeight: Int,
     val direction: TranslationDirection,
 )
+
+@Composable
+private fun ReaderSideCard(
+    label: String,
+    text: String,
+    highlighted: Boolean,
+    fontScale: Float,
+    modifier: Modifier = Modifier,
+    bold: Boolean = false,
+    onClick: () -> Unit,
+) {
+    Card(
+        modifier = modifier.clickable(onClick = onClick),
+        shape = RoundedCornerShape(18.dp),
+        border = if (highlighted) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
+    ) {
+        Column(
+            modifier = Modifier.padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            SelectionContainer {
+                Text(
+                    text = text,
+                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp * fontScale),
+                    fontWeight = if (bold) FontWeight.SemiBold else FontWeight.Normal,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            }
+        }
+    }
+}
 
 private enum class ResultMode(@StringRes val labelRes: Int) {
     OVERLAY(R.string.result_mode_overlay),
@@ -135,6 +179,10 @@ fun ResultScreen(result: ResultData, onClose: () -> Unit) {
     var editFailed by remember { mutableStateOf(false) }
     var sheetCopied by remember { mutableStateOf(false) }
     var sheetSaved by remember { mutableStateOf(false) }
+    val prefs = remember { SettingsStore(context) }
+    var fontScale by remember { mutableFloatStateOf(prefs.resultFontScale) }
+    var readerSideBySide by remember { mutableStateOf(prefs.resultSideBySide) }
+    var readerQuery by remember { mutableStateOf("") }
     val translator: Translator = remember(result.direction) {
         if (result.direction == TranslationDirection.FA_EN) FaEnTranslator() else EnFaTranslator()
     }
@@ -220,6 +268,36 @@ fun ResultScreen(result: ResultData, onClose: () -> Unit) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            IconButton(onClick = {
+                fontScale = when (fontScale) {
+                    1f -> 1.25f
+                    1.25f -> 0.85f
+                    else -> 1f
+                }
+                prefs.resultFontScale = fontScale
+            }) {
+                Icon(
+                    imageVector = Icons.Rounded.FormatSize,
+                    contentDescription = stringResource(R.string.result_font_size),
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+            }
+            if (blocks.isNotEmpty()) {
+                IconButton(onClick = {
+                    val manager = context.getSystemService(Context.PRINT_SERVICE) as? PrintManager
+                    manager?.print(
+                        context.getString(R.string.result_print_job),
+                        ResultPrintAdapter(context, result, blocks),
+                        PrintAttributes.Builder().build(),
+                    )
+                }) {
+                    Icon(
+                        imageVector = Icons.Rounded.Print,
+                        contentDescription = stringResource(R.string.result_print),
+                        tint = MaterialTheme.colorScheme.primary,
+                    )
+                }
+            }
             if (editHistory.canUndo()) {
                 IconButton(
                     onClick = {
@@ -304,6 +382,44 @@ fun ResultScreen(result: ResultData, onClose: () -> Unit) {
         }
 
         if (mode == ResultMode.TEXT_LIST) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 2.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                FilterChip(
+                    selected = !readerSideBySide,
+                    onClick = {
+                        readerSideBySide = false
+                        prefs.resultSideBySide = false
+                    },
+                    label = { Text(stringResource(R.string.result_layout_stacked)) },
+                )
+                FilterChip(
+                    selected = readerSideBySide,
+                    onClick = {
+                        readerSideBySide = true
+                        prefs.resultSideBySide = true
+                    },
+                    label = { Text(stringResource(R.string.result_layout_side_by_side)) },
+                )
+            }
+            OutlinedTextField(
+                value = readerQuery,
+                onValueChange = { readerQuery = it },
+                label = { Text(stringResource(R.string.result_search_hint)) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+            )
+            val visibleBlocks = if (readerQuery.isBlank()) {
+                blocks
+            } else {
+                blocks.filter {
+                    it.original.contains(readerQuery.trim(), ignoreCase = true) ||
+                        it.translated.contains(readerQuery.trim(), ignoreCase = true)
+                }
+            }
             Column(
                 modifier = Modifier
                     .weight(1f)
@@ -312,52 +428,94 @@ fun ResultScreen(result: ResultData, onClose: () -> Unit) {
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                blocks.forEach { block ->
-                    Card(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .semantics {
-                                contentDescription = AccessibilityPolicy.blockingDescription(
-                                    block.original,
-                                    block.translated,
-                                    AccessibilityPolicy.confidencePercent(block.confidence),
-                                )
-                            }
-                            .clickable { selected = block },
-                        shape = RoundedCornerShape(18.dp),
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(14.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                if (visibleBlocks.isEmpty()) {
+                    Text(
+                        text = stringResource(R.string.result_no_search_matches),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                visibleBlocks.forEach { block ->
+                    if (readerSideBySide) {
+                        val highlighted = selected?.id == block.id
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            Text(
-                                text = stringResource(R.string.result_original_label),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.primary,
-                            )
-                            Text(
+                            ReaderSideCard(
+                                label = stringResource(R.string.result_original_label),
                                 text = block.original,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurface,
+                                highlighted = highlighted,
+                                fontScale = fontScale,
+                                modifier = Modifier.weight(1f),
+                                onClick = { selected = block },
                             )
-                            Spacer(Modifier.height(4.dp))
-                            Text(
-                                text = stringResource(R.string.result_translation_label),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.primary,
-                            )
-                            Text(
+                            ReaderSideCard(
+                                label = stringResource(R.string.result_translation_label),
                                 text = block.translated,
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onSurface,
+                                highlighted = highlighted,
+                                fontScale = fontScale,
+                                bold = true,
+                                modifier = Modifier.weight(1f),
+                                onClick = { selected = block },
                             )
-                            if (block.needsReview) {
+                        }
+                    } else {
+                        Card(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .semantics {
+                                    contentDescription = AccessibilityPolicy.blockingDescription(
+                                        block.original,
+                                        block.translated,
+                                        AccessibilityPolicy.confidencePercent(block.confidence),
+                                    )
+                                }
+                                .clickable { selected = block },
+                            shape = RoundedCornerShape(18.dp),
+                            border = if (selected?.id == block.id) {
+                                BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
+                            } else {
+                                null
+                            },
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(14.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp),
+                            ) {
                                 Text(
-                                    text = stringResource(R.string.result_needs_review),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.error,
+                                    text = stringResource(R.string.result_original_label),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.primary,
                                 )
+                                SelectionContainer {
+                                    Text(
+                                        text = block.original,
+                                        style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp * fontScale),
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                    )
+                                }
+                                Spacer(Modifier.height(4.dp))
+                                Text(
+                                    text = stringResource(R.string.result_translation_label),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.primary,
+                                )
+                                SelectionContainer {
+                                    Text(
+                                        text = block.translated,
+                                        style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp * fontScale),
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                    )
+                                }
+                                if (block.needsReview) {
+                                    Text(
+                                        text = stringResource(R.string.result_needs_review),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.error,
+                                    )
+                                }
                             }
                         }
                     }
@@ -457,7 +615,7 @@ fun ResultScreen(result: ResultData, onClose: () -> Unit) {
                                 ) {
                                     Text(
                                         text = block.translated,
-                                        style = MaterialTheme.typography.labelSmall,
+                                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp * fontScale),
                                         color = MaterialTheme.colorScheme.onSurface,
                                         maxLines = 4,
                                         overflow = TextOverflow.Ellipsis,
@@ -567,12 +725,44 @@ fun ResultScreen(result: ResultData, onClose: () -> Unit) {
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
-                    TextButton(onClick = {
-                        editText = block.original
-                        editing = true
-                        editFailed = false
-                    }) {
-                        Text(stringResource(R.string.result_edit_ocr))
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        TextButton(onClick = {
+                            editText = block.original
+                            editing = true
+                            editFailed = false
+                        }) {
+                            Text(stringResource(R.string.result_edit_ocr))
+                        }
+                        TextButton(onClick = {
+                            val outcome = translator.translate(block.original, result.direction)
+                            when (outcome) {
+                                is com.tarjomak.app.translate.TranslationOutcome.Success -> {
+                                    editHistory.push(blocks)
+                                    val updated = blocks.map {
+                                        if (it.id == block.id) {
+                                            it.copy(translated = outcome.translatedText, needsReview = outcome.needsReview)
+                                        } else {
+                                            it
+                                        }
+                                    }
+                                    blocks = updated
+                                    selected = updated.firstOrNull { it.id == block.id }
+                                    editFailed = false
+                                }
+                                is com.tarjomak.app.translate.TranslationOutcome.Failure -> editFailed = true
+                            }
+                        }) {
+                            Text(stringResource(R.string.result_retranslate))
+                        }
+                        TextButton(onClick = {
+                            val intent = Intent(Intent.ACTION_SEND).apply {
+                                type = "text/plain"
+                                putExtra(Intent.EXTRA_TEXT, "${block.original}\n\n${block.translated}")
+                            }
+                            context.startActivity(Intent.createChooser(intent, context.getString(R.string.text_share)))
+                        }) {
+                            Text(stringResource(R.string.text_share))
+                        }
                     }
                 }
                 Text(
@@ -626,6 +816,13 @@ fun ResultScreen(result: ResultData, onClose: () -> Unit) {
                         text = stringResource(R.string.result_saved_feedback),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.primary,
+                    )
+                }
+                if (editFailed && !editing) {
+                    Text(
+                        text = stringResource(R.string.result_edit_failed),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
                     )
                 }
                 Spacer(Modifier.height(2.dp))

@@ -3,6 +3,7 @@ package com.tarjomak.app.ui
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -21,21 +22,25 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.FolderOpen
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -55,19 +60,34 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+private data class PendingConflict(
+    val existing: GlossaryEntry,
+    val source: String,
+    val target: String,
+    val direction: String,
+    val caseSensitive: Boolean,
+    val editingId: String?,
+)
+
 @Composable
 fun GlossaryScreen() {
     val context = LocalContext.current
     val store = remember { GlossaryStore(context) }
-    var entries by remember { mutableStateOf(store.all()) }
+    var revision by remember { mutableIntStateOf(0) }
+    var query by remember { mutableStateOf("") }
+    var filterDirection by remember { mutableStateOf<String?>(null) }
     var showEditor by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf<GlossaryEntry?>(null) }
     var source by remember { mutableStateOf("") }
     var target by remember { mutableStateOf("") }
+    var direction by remember { mutableStateOf(GlossaryEntry.ANY_DIRECTION) }
     var caseSensitive by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
     var isError by remember { mutableStateOf(false) }
+    var pendingConflict by remember { mutableStateOf<PendingConflict?>(null) }
     val scope = rememberCoroutineScope()
+    val allEntries = remember(revision) { store.all() }
+    val entries = remember(revision, query, filterDirection) { store.search(query, filterDirection) }
 
     val importPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
@@ -84,7 +104,7 @@ fun GlossaryScreen() {
                 } else {
                     withContext(Dispatchers.IO) { store.importJson(text) }
                 }
-                entries = store.all()
+                revision += 1
                 when (result) {
                     is GlossaryImportResult.Ok -> {
                         isError = false
@@ -128,6 +148,44 @@ fun GlossaryScreen() {
             style = MaterialTheme.typography.headlineLarge,
             color = MaterialTheme.colorScheme.onBackground,
         )
+        OutlinedTextField(
+            value = query,
+            onValueChange = { query = it },
+            label = { Text(stringResource(R.string.glossary_search_hint)) },
+            leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            FilterChip(
+                selected = filterDirection == null,
+                onClick = { filterDirection = null },
+                label = { Text(stringResource(R.string.glossary_filter_all)) },
+            )
+            FilterChip(
+                selected = filterDirection == GlossaryEntry.ANY_DIRECTION,
+                onClick = { filterDirection = GlossaryEntry.ANY_DIRECTION },
+                label = { Text(stringResource(R.string.glossary_direction_any)) },
+            )
+            FilterChip(
+                selected = filterDirection == "en->fa",
+                onClick = { filterDirection = "en->fa" },
+                label = { Text(stringResource(R.string.glossary_direction_en_fa)) },
+            )
+            FilterChip(
+                selected = filterDirection == "fa->en",
+                onClick = { filterDirection = "fa->en" },
+                label = { Text(stringResource(R.string.glossary_direction_fa_en)) },
+            )
+        }
+        Text(
+            text = stringResource(R.string.glossary_active_count, allEntries.size),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -156,6 +214,7 @@ fun GlossaryScreen() {
                 editing = null
                 source = ""
                 target = ""
+                direction = GlossaryEntry.ANY_DIRECTION
                 caseSensitive = false
                 showEditor = true
             },
@@ -185,16 +244,20 @@ fun GlossaryScreen() {
                     tint = MaterialTheme.colorScheme.primary,
                 )
                 Text(
-                    text = stringResource(R.string.glossary_empty_title),
+                    text = stringResource(
+                        if (allEntries.isNotEmpty()) R.string.glossary_no_results else R.string.glossary_empty_title,
+                    ),
                     style = MaterialTheme.typography.titleLarge,
                     textAlign = TextAlign.Center,
                 )
-                Text(
-                    text = stringResource(R.string.glossary_empty_body),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                )
+                if (allEntries.isEmpty()) {
+                    Text(
+                        text = stringResource(R.string.glossary_empty_body),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                    )
+                }
             }
         } else {
             entries.forEach { entry ->
@@ -203,41 +266,66 @@ fun GlossaryScreen() {
                         editing = entry
                         source = entry.source
                         target = entry.target
+                        direction = entry.direction
                         caseSensitive = entry.caseSensitive
                         showEditor = true
                     },
                     shape = RoundedCornerShape(20.dp),
                 ) {
-                    Row(
+                    Column(
                         modifier = Modifier.padding(14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = entry.source,
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onSurface,
-                            )
-                            Text(
-                                text = entry.target,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.primary,
-                            )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = entry.source,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                )
+                                Text(
+                                    text = entry.target,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.primary,
+                                )
+                            }
+                            IconButton(onClick = {
+                                editing = entry
+                                source = entry.source
+                                target = entry.target
+                                direction = entry.direction
+                                caseSensitive = entry.caseSensitive
+                                showEditor = true
+                            }) {
+                                Icon(Icons.Rounded.Edit, contentDescription = stringResource(R.string.glossary_edit))
+                            }
+                            IconButton(onClick = {
+                                store.delete(entry.id)
+                                revision += 1
+                            }) {
+                                Icon(Icons.Rounded.Delete, contentDescription = stringResource(R.string.glossary_delete))
+                            }
                         }
-                        IconButton(onClick = {
-                            editing = entry
-                            source = entry.source
-                            target = entry.target
-                            caseSensitive = entry.caseSensitive
-                            showEditor = true
-                        }) {
-                            Icon(Icons.Rounded.Edit, contentDescription = stringResource(R.string.glossary_edit))
-                        }
-                        IconButton(onClick = {
-                            store.delete(entry.id)
-                            entries = store.all()
-                        }) {
-                            Icon(Icons.Rounded.Delete, contentDescription = stringResource(R.string.glossary_delete))
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            Surface(
+                                shape = RoundedCornerShape(50),
+                                color = MaterialTheme.colorScheme.primaryContainer,
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.glossary_active_chip),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                                )
+                            }
+                            Text(
+                                text = directionLabel(entry.direction),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
                         }
                     }
                 }
@@ -268,6 +356,26 @@ fun GlossaryScreen() {
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
+                    Row(
+                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        FilterChip(
+                            selected = direction == GlossaryEntry.ANY_DIRECTION,
+                            onClick = { direction = GlossaryEntry.ANY_DIRECTION },
+                            label = { Text(stringResource(R.string.glossary_direction_any)) },
+                        )
+                        FilterChip(
+                            selected = direction == "en->fa",
+                            onClick = { direction = "en->fa" },
+                            label = { Text(stringResource(R.string.glossary_direction_en_fa)) },
+                        )
+                        FilterChip(
+                            selected = direction == "fa->en",
+                            onClick = { direction = "fa->en" },
+                            label = { Text(stringResource(R.string.glossary_direction_fa_en)) },
+                        )
+                    }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             text = stringResource(R.string.glossary_case_sensitive),
@@ -282,13 +390,13 @@ fun GlossaryScreen() {
                 TextButton(onClick = {
                     val currentEdit = editing
                     val result = if (currentEdit == null) {
-                        store.add(source, target, GlossaryEntry.ANY_DIRECTION, caseSensitive)
+                        store.add(source, target, direction, caseSensitive)
                     } else {
-                        store.update(currentEdit.id, source, target, currentEdit.direction, caseSensitive)
+                        store.update(currentEdit.id, source, target, direction, caseSensitive)
                     }
                     when (result) {
                         is GlossaryMutationResult.Added, is GlossaryMutationResult.Duplicate -> {
-                            entries = store.all()
+                            revision += 1
                             showEditor = false
                             message = null
                             isError = false
@@ -296,6 +404,14 @@ fun GlossaryScreen() {
                         is GlossaryMutationResult.Conflict -> {
                             isError = true
                             message = context.getString(R.string.glossary_conflict)
+                            pendingConflict = PendingConflict(
+                                existing = result.existing,
+                                source = source,
+                                target = target,
+                                direction = direction,
+                                caseSensitive = caseSensitive,
+                                editingId = currentEdit?.id,
+                            )
                         }
                         is GlossaryMutationResult.Invalid -> {
                             isError = true
@@ -313,4 +429,63 @@ fun GlossaryScreen() {
             },
         )
     }
+
+    pendingConflict?.let { conflict ->
+        AlertDialog(
+            onDismissRequest = { pendingConflict = null },
+            title = { Text(stringResource(R.string.glossary_conflict_title)) },
+            text = {
+                Text(
+                    stringResource(
+                        R.string.glossary_conflict_body,
+                        conflict.existing.source,
+                        conflict.existing.target,
+                        conflict.source,
+                        conflict.target,
+                    ),
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val result = store.replaceConflict(
+                        existingId = conflict.existing.id,
+                        source = conflict.source,
+                        target = conflict.target,
+                        direction = conflict.direction,
+                        caseSensitive = conflict.caseSensitive,
+                        editingId = conflict.editingId,
+                    )
+                    pendingConflict = null
+                    if (result is GlossaryMutationResult.Added) {
+                        revision += 1
+                        showEditor = false
+                        message = context.getString(R.string.glossary_resolved)
+                        isError = false
+                    } else {
+                        isError = true
+                        message = context.getString(R.string.glossary_invalid)
+                    }
+                }) {
+                    Text(stringResource(R.string.glossary_conflict_replace))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    pendingConflict = null
+                    showEditor = false
+                    message = null
+                    isError = false
+                }) {
+                    Text(stringResource(R.string.glossary_conflict_keep))
+                }
+            },
+        )
+    }
+}
+
+@Composable
+private fun directionLabel(direction: String): String = when (direction) {
+    "en->fa" -> stringResource(R.string.glossary_direction_en_fa)
+    "fa->en" -> stringResource(R.string.glossary_direction_fa_en)
+    else -> stringResource(R.string.glossary_direction_any)
 }
