@@ -54,12 +54,19 @@ class ScreenshotClassifierTest {
         assertEquals(50, diagnostics.score)
         assertEquals(ScreenshotVerdict.DIAGNOSTICS_ONLY, diagnostics.verdict)
 
-        // Screenshot hint (40) + recent (20) + png (5) - camera (50) = 15.
+        // Screenshot hint (40) - camera (50) = -10.
         val camera = ScreenshotClassifier.evaluate(
-            candidate(name = "screenshot_cam.png", path = "DCIM/Camera/"),
+            candidate(
+                name = "screenshot_cam.jpg",
+                path = "DCIM/Camera/",
+                width = 800,
+                height = 800,
+                dateAddedMs = context.nowMs - 60_000L,
+                mime = "image/jpeg",
+            ),
             context,
         )
-        assertEquals(15, camera.score)
+        assertEquals(-10, camera.score)
         assertEquals(ScreenshotVerdict.NOT_SCREENSHOT, camera.verdict)
     }
 
@@ -80,7 +87,7 @@ class ScreenshotClassifierTest {
     fun dedupeKeyAndBurstLatestWins() {
         val first = candidate(id = 1, dateAddedMs = 1000)
         val second = candidate(id = 2, dateAddedMs = 1400)
-        val third = candidate(id = 3, dateAddedMs = 2000)
+        val third = candidate(id = 3, dateAddedMs = 2300)
         val result = ScreenshotDedupe.burstLatest(listOf(first, second, third), debounceMs = 800)
         assertEquals(2, result.size)
         assertEquals(2L, result[0].id)
