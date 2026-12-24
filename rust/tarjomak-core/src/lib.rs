@@ -6,6 +6,7 @@
 pub mod arabic_ocr;
 pub mod catalog;
 pub mod cyrillic_ocr;
+pub mod danger_checks;
 pub mod device_tier;
 pub mod distribution;
 pub mod ensemble;
