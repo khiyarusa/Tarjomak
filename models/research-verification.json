@@ -1,0 +1,13 @@
+{
+  "checkedAt": "2026-12-24",
+  "sources": [
+    {"id":"bergamot-translator","url":"https://github.com/browsermt/bergamot-translator","license":"MPL-2.0","commit":"9271618ebbdc5d21ac4dc4df9e72beb7ce644774","verified":true},
+    {"id":"mlkit-text-v2","url":"https://developers.google.com/ml-kit/vision/text-recognition/v2","license":"ML Kit Terms","verified":true},
+    {"id":"pp-ocr-onnx","url":"https://huggingface.co/monkt/paddleocr-onnx","license":"verify-at-integration","verified":false},
+    {"id":"tesseract","url":"https://github.com/tesseract-ocr/tesseract","license":"Apache-2.0","verified":true},
+    {"id":"argos-translate","url":"https://github.com/argosopentech/argos-translate","license":"verify-per-pair","verified":false},
+    {"id":"mlkit-translate","url":"https://developers.google.com/ml-kit/language/translation/translation-language-support","license":"Google terms","verified":true},
+    {"id":"vazirmatn","url":"https://github.com/rastikerdar/vazirmatn","license":"OFL-1.1","verified":true}
+  ],
+  "invariants": ["no INTERNET in offline flavor", "no analytics/ads/trackers", "no unverified sizes as promises", "models never committed"]
+}
