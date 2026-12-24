@@ -1,5 +1,9 @@
 # Changelog / تغییرات / Изменения
 
+## 1.0.0
+- First public 1.0.0 release build (offline, arm64, signed release artifact).
+- Includes everything from rc1 below; see release notes for honest limits.
+
 ## 1.0.0-rc1 (release candidate)
 ### English
 - Offline screenshot translator shell: photo picker, share target, clipboard and text mode, manual crop, batch queue.

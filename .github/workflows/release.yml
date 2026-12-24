@@ -54,13 +54,13 @@ jobs:
           (cd "$(dirname "$APK")" && sha256sum "$(basename "$APK")") > build/rc/SHA256SUMS.txt
           cat build/rc/SHA256SUMS.txt
           python3 tools/verify_rc.py "$APK" build/rc/SHA256SUMS.txt build/rc/badging.txt build/rc/signature.txt
-          cp "$APK" build/rc/tarjomak-offline-rc1-arm64.apk
+          cp "$APK" build/rc/tarjomak-offline-1.0.0-arm64.apk
       - name: Upload signed RC artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: tarjomak-rc-1.0.0-rc1
+          name: tarjomak-1.0.0
           path: |
-            build/rc/tarjomak-offline-rc1-arm64.apk
+            build/rc/tarjomak-offline-1.0.0-arm64.apk
             build/rc/SHA256SUMS.txt
             build/rc/signature.txt
             build/rc/badging.txt

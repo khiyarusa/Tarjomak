@@ -7,7 +7,7 @@ import re
 import sys
 
 EXPECTED_PACKAGE = "com.tarjomak.app"
-EXPECTED_VERSION_NAME = "1.0.0-rc1"
+EXPECTED_VERSION_NAME = "1.0.0"
 FORBIDDEN_PERMISSIONS = ("android.permission.INTERNET", "android.permission.ACCESS_NETWORK_STATE", "com.google.android.gms.permission.AD_ID")
 
 
@@ -17,7 +17,7 @@ def verify_badging(text: str) -> list[str]:
         errors.append("badging missing expected package")
     if f"versionName='{EXPECTED_VERSION_NAME}'" not in text:
         errors.append("badging missing expected versionName")
-    if "versionCode='1'" not in text:
+    if "versionCode='2'" not in text:
         errors.append("badging missing expected versionCode")
     for permission in FORBIDDEN_PERMISSIONS:
         if permission in text:
@@ -45,9 +45,9 @@ def verify_checksum(apk: pathlib.Path, sums_text: str) -> list[str]:
 
 
 def self_test() -> None:
-    good_badging = "package: name='com.tarjomak.app' versionCode='1' versionName='1.0.0-rc1'"
+    good_badging = "package: name='com.tarjomak.app' versionCode='2' versionName='1.0.0'"
     assert verify_badging(good_badging) == []
-    assert verify_badging("package: name='com.other' versionCode='1' versionName='1.0.0-rc1'")
+    assert verify_badging("package: name='com.other' versionCode='2' versionName='1.0.0'")
     assert verify_badging(good_badging + " uses-permission: name='android.permission.INTERNET'")
     good_sig = "Verifies\nVerified using v2 scheme (APK Signature Scheme v2): true"
     assert verify_signature(good_sig) == []

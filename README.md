@@ -12,7 +12,7 @@
 - Main offline build declares **no INTERNET permission**
 
 ## Status
-Documentation and staged build plan. Implementation proceeds stage by stage (`docs/stages/`); see `PROGRESS.md`.
+1.0.0 release candidate line complete through stages 00–69 (see `PROGRESS.md`); offline build targets arm64 with no INTERNET permission. Real MPL-2.0 Bergamot model packs are imported/bundled separately; device-lab macrobenchmarks and human corpus review remain explicit release gates documented in `PROGRESS.md`.
 
 ## Docs
 Start with `docs/00-product-vision.md`, then `docs/01-requirements.md` and `AGENTS.md`.
