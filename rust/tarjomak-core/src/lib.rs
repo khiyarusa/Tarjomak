@@ -23,6 +23,7 @@ pub mod routing;
 pub mod sentence;
 pub mod spikes;
 pub mod translate;
+pub mod translation_memory;
 
 /// Version of the Kotlin/Rust data contract.
 pub const CONTRACT_VERSION: u32 = 1;
