@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "bundles": [
+    {
+      "id": "lite",
+      "kind": "offline",
+      "includesModelPacks": false,
+      "maxApkMb": 45,
+      "artifact": "tarjomak-offline-1.0.0-arm64.apk",
+      "notes": "No model weights; packs imported locally."
+    },
+    {
+      "id": "full",
+      "kind": "offline",
+      "includesModelPacks": true,
+      "requiredPacks": ["en-fa", "fa-en", "en-ru", "ru-en"],
+      "maxApkMb": 95,
+      "notes": "Release-built pack zips added at packaging time; weights never committed."
+    }
+  ]
+}
