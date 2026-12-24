@@ -20,4 +20,12 @@ if len(stages)!=70: errors.append(f'expected 70 stages, got {len(stages)}')
 if len(skills)!=28: errors.append(f'expected 28 skills, got {len(skills)}')
 if errors:
     print('\n'.join(errors)); sys.exit(1)
+import subprocess
+for tool in ('a11y_audit.py',):
+    result = subprocess.run([sys.executable, str(os.path.join(root, 'tools', tool))], capture_output=True, text=True)
+    if result.returncode != 0:
+        print(result.stdout)
+        print(result.stderr)
+        sys.exit(1)
+    print(result.stdout.strip())
 print('docs check OK')
