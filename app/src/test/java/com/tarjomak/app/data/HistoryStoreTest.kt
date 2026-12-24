@@ -42,11 +42,12 @@ class HistoryStoreTest {
         val a = store.add("Hello", "سلام", "EN_FA")!!
         val b = store.add("سلام", "Hello", "FA_EN")!!
         store.toggleFavorite(a.id)
+        val favoriteSnapshot = store.all().first { it.id == a.id }
         assertEquals(1, store.search("", direction = "EN_FA").size)
         assertEquals(2, store.search("", direction = null).size)
         store.delete(a.id)
         assertEquals(1, store.all().size)
-        val restored = store.restore(a)!!
+        val restored = store.restore(favoriteSnapshot)!!
         assertEquals(2, store.all().size)
         assertEquals(true, restored.favorite)
         val exported = store.exportJson()
