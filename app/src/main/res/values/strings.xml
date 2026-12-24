@@ -290,4 +290,5 @@
     <string name="language_picker_route_pivot">via %1$s (two-step)</string>
     <string name="language_picker_route_none">no offline route yet</string>
     <string name="language_picker_quality_note">Status/quality are per direction; no equal-quality claim.</string>
+    <string name="settings_advanced">Advanced</string>
 </resources>

@@ -290,4 +290,5 @@
     <string name="language_picker_route_pivot">через %1$s (в два шага)</string>
     <string name="language_picker_route_none">офлайн-маршрута пока нет</string>
     <string name="language_picker_quality_note">Статус и качество указываются по направлению; равное качество не заявляется.</string>
+    <string name="settings_advanced">Дополнительно</string>
 </resources>

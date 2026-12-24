@@ -195,16 +195,6 @@ private fun MainShell(
     var batchOpen by remember { mutableStateOf(false) }
     var privacyOpen by remember { mutableStateOf(false) }
     var languagePickerOpen by remember { mutableStateOf(false) }
-    val snackbarHostState = remember { SnackbarHostState() }
-    val scope = rememberCoroutineScope()
-    val placeholderText = stringResource(R.string.screen_placeholder)
-    val showPlaceholder = {
-        scope.launch {
-            snackbarHostState.currentSnackbarData?.dismiss()
-            snackbarHostState.showSnackbar(placeholderText)
-        }
-        Unit
-    }
     val reduced = LocalReducedMotion.current
     val enterMs = motionDuration(reduced, 260)
 
@@ -239,7 +229,6 @@ private fun MainShell(
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
-        snackbarHost = { SnackbarHost(snackbarHostState) },
         bottomBar = {
             TarjomakBottomBar(current = destination, onSelect = { destination = it })
         },
@@ -265,11 +254,9 @@ private fun MainShell(
                         onDirectionChange = onDirectionChange,
                         externalImport = externalImport,
                         onExternalImportConsumed = onExternalImportConsumed,
-                        onAction = showPlaceholder,
                         onOpenResult = { resultScreen = it },
                         onOpenTextTranslate = { textTranslateOpen = true },
                         onOpenCrop = { cropBitmap = it },
-                        onOpenBatch = { batchOpen = true },
                         command = command,
                         onCommandConsumed = onCommandConsumed,
                     )
@@ -283,6 +270,7 @@ private fun MainShell(
                         onReplayOnboarding = onReplayOnboarding,
                         onOpenPrivacy = { privacyOpen = true },
                         onOpenLanguagePicker = { languagePickerOpen = true },
+                        onOpenBatch = { batchOpen = true },
                         highContrast = highContrast,
                         onHighContrastChange = onHighContrastChange,
                     )
@@ -356,11 +344,9 @@ private fun HomeScreen(
     onDirectionChange: (TranslationDirection) -> Unit,
     externalImport: ShareImport?,
     onExternalImportConsumed: () -> Unit,
-    onAction: () -> Unit,
     onOpenResult: (ResultData) -> Unit,
     onOpenTextTranslate: () -> Unit,
     onOpenCrop: (Bitmap) -> Unit,
-    onOpenBatch: () -> Unit,
     command: AppCommand,
     onCommandConsumed: () -> Unit,
 ) {
@@ -720,13 +706,6 @@ private fun HomeScreen(
             Icon(Icons.Rounded.ContentPaste, contentDescription = null)
             Spacer(Modifier.width(8.dp))
             Text(stringResource(R.string.action_paste_clipboard))
-        }
-
-        TextButton(
-            onClick = onOpenBatch,
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Text(stringResource(R.string.action_batch_import))
         }
 
         ImportStatusCard(
@@ -1146,6 +1125,7 @@ private fun SettingsScreen(
     onReplayOnboarding: () -> Unit,
     onOpenPrivacy: () -> Unit,
     onOpenLanguagePicker: () -> Unit,
+    onOpenBatch: () -> Unit,
     highContrast: Boolean,
     onHighContrastChange: (Boolean) -> Unit,
 ) {
@@ -1324,6 +1304,15 @@ private fun SettingsScreen(
             Icon(Icons.Rounded.ArrowForward, contentDescription = null)
             Spacer(Modifier.width(8.dp))
             Text(stringResource(R.string.settings_replay_onboarding))
+        }
+
+        SectionTitle(stringResource(R.string.settings_advanced))
+        OutlinedButton(
+            onClick = onOpenBatch,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+            shape = RoundedCornerShape(16.dp),
+        ) {
+            Text(stringResource(R.string.action_batch_import))
         }
 
         SectionTitle(stringResource(R.string.settings_about))

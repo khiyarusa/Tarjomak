@@ -290,4 +290,5 @@
     <string name="language_picker_route_pivot">از %1$s (دومرحله‌ای)</string>
     <string name="language_picker_route_none">هنوز مسیر آفلاین ندارد</string>
     <string name="language_picker_quality_note">وضعیت و کیفیت برای هر جهت جداست؛ ادعای کیفیت یکسان نیست.</string>
+    <string name="settings_advanced">پیشرفته</string>
 </resources>

@@ -124,10 +124,36 @@ jobs:
             exit 1
           fi
           echo "Merged manifest audit OK"
+      - name: V2 baseline metrics
+        run: |
+          APK=$(ls app/build/outputs/apk/offline/debug/*.apk | head -1)
+          test -n "$APK"
+          python3 tools/baseline_report.py --apk "$APK" --out app/build/reports/v2-baseline.json
+      - name: Upload v2 baseline report
+        uses: actions/upload-artifact@v4
+        with:
+          name: v2-baseline
+          path: app/build/reports/v2-baseline.json
+          retention-days: 14
       - name: Upload offline debug APK
         uses: actions/upload-artifact@v4
         with:
           name: tarjomak-offline-debug
           path: app/build/outputs/apk/offline/debug/*.apk
           if-no-files-found: error
+          retention-days: 14
+
+  visual:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate visual-spec snapshots (fa/ru/en x light/dark x font scale)
+        run: |
+          python3 tools/visual_snapshot.py --self-test
+          python3 tools/visual_snapshot.py --out build/visual-snapshots
+      - name: Upload visual snapshot set
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-snapshots
+          path: build/visual-snapshots
           retention-days: 14
