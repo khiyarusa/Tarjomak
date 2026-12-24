@@ -8,7 +8,7 @@ object OcrQualityPolicy {
     const val HIGH_THRESHOLD = 0.9f
 
     fun calibrateConfidence(raw: Float, engineId: String): Float {
-        if (!raw.isFinite()) return 0f
+        if (!raw.isFinite() || raw <= 0f) return 0f
         val reliability = when {
             engineId.contains("mlkit") -> 0.97f
             engineId.contains("pp-ocr") -> 0.94f
