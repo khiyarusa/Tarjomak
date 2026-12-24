@@ -110,14 +110,14 @@ fun DsButton(
         DsButtonKind.TONAL -> palette.onSecondaryContainer
         DsButtonKind.TEXT -> palette.primary
     }
-    val alpha = if (enabled) 1f else 0.45f
+    val contentAlpha = if (enabled) 1f else 0.45f
     Surface(
         modifier = modifier
             .graphicsLayer {
                 scaleX = scale
                 scaleY = scale
                 translationX = shake.value
-                alpha = alpha
+                alpha = contentAlpha
             }
             .heightIn(min = 52.dp),
         shape = RoundedCornerShape(20.dp),
