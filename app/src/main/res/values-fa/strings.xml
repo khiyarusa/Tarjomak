@@ -206,4 +206,16 @@
     <string name="widget_description">ترجمه سریع اسکرین‌شات</string>
     <string name="quick_tile_label">ترجمک</string>
     <string name="quick_tile_description">ترجمه متن</string>
+    <string name="text_translate_title">ترجمه متن</string>
+    <string name="text_input_hint">متن را تایپ یا جای‌گذاری کن</string>
+    <string name="text_translate_action">ترجمه</string>
+    <string name="text_result_label">نتیجه</string>
+    <string name="text_copy">کپی</string>
+    <string name="text_share">اشتراک‌گذاری</string>
+    <string name="text_copy_done">کپی شد</string>
+    <string name="text_empty_error">متن را برای ترجمه وارد کن</string>
+    <string name="text_direction_unsupported">این جهت هنوز در نسخه آفلاین آماده نیست</string>
+    <string name="text_detected_fa">فارسی تشخیص داده شد</string>
+    <string name="text_detected_en">انگلیسی تشخیص داده شد</string>
+    <string name="text_detected_ru">روسی تشخیص داده شد</string>
 </resources>

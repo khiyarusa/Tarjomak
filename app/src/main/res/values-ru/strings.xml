@@ -206,4 +206,16 @@
     <string name="widget_description">Быстрый перевод скриншота</string>
     <string name="quick_tile_label">Tarjomak</string>
     <string name="quick_tile_description">Перевести текст</string>
+    <string name="text_translate_title">Перевести текст</string>
+    <string name="text_input_hint">Введите или вставьте текст</string>
+    <string name="text_translate_action">Перевести</string>
+    <string name="text_result_label">Результат</string>
+    <string name="text_copy">Копировать</string>
+    <string name="text_share">Поделиться</string>
+    <string name="text_copy_done">Скопировано</string>
+    <string name="text_empty_error">Введите текст для перевода</string>
+    <string name="text_direction_unsupported">Это направление пока не готово в офлайн-демо</string>
+    <string name="text_detected_fa">Определён персидский</string>
+    <string name="text_detected_en">Определён английский</string>
+    <string name="text_detected_ru">Определён русский</string>
 </resources>

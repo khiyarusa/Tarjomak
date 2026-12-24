@@ -206,4 +206,16 @@
     <string name="widget_description">Quick screenshot translation</string>
     <string name="quick_tile_label">Tarjomak</string>
     <string name="quick_tile_description">Translate text</string>
+    <string name="text_translate_title">Translate text</string>
+    <string name="text_input_hint">Type or paste text</string>
+    <string name="text_translate_action">Translate</string>
+    <string name="text_result_label">Result</string>
+    <string name="text_copy">Copy</string>
+    <string name="text_share">Share</string>
+    <string name="text_copy_done">Copied</string>
+    <string name="text_empty_error">Enter text to translate</string>
+    <string name="text_direction_unsupported">This direction is not ready yet in the offline demo</string>
+    <string name="text_detected_fa">Detected Persian</string>
+    <string name="text_detected_en">Detected English</string>
+    <string name="text_detected_ru">Detected Russian</string>
 </resources>

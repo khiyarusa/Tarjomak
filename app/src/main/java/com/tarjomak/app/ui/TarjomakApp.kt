@@ -176,6 +176,7 @@ private fun MainShell(
 ) {
     var destination by rememberSaveable { mutableStateOf(AppDestination.HOME) }
     var resultScreen by remember { mutableStateOf<ResultData?>(null) }
+    var textTranslateOpen by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val placeholderText = stringResource(R.string.screen_placeholder)
@@ -192,6 +193,10 @@ private fun MainShell(
     val activeResult = resultScreen
     if (activeResult != null) {
         ResultScreen(result = activeResult, onClose = { resultScreen = null })
+        return
+    }
+    if (textTranslateOpen) {
+        TextTranslateScreen(onClose = { textTranslateOpen = false })
         return
     }
 
@@ -225,6 +230,7 @@ private fun MainShell(
                         onExternalImportConsumed = onExternalImportConsumed,
                         onAction = showPlaceholder,
                         onOpenResult = { resultScreen = it },
+                        onOpenTextTranslate = { textTranslateOpen = true },
                         command = command,
                         onCommandConsumed = onCommandConsumed,
                     )
@@ -309,6 +315,7 @@ private fun HomeScreen(
     onExternalImportConsumed: () -> Unit,
     onAction: () -> Unit,
     onOpenResult: (ResultData) -> Unit,
+    onOpenTextTranslate: () -> Unit,
     command: AppCommand,
     onCommandConsumed: () -> Unit,
 ) {
@@ -629,7 +636,7 @@ private fun HomeScreen(
                 modifier = Modifier.weight(1f),
                 icon = Icons.Rounded.TextFields,
                 label = stringResource(R.string.action_translate_text),
-                onClick = onAction,
+                onClick = onOpenTextTranslate,
             )
         }
 
