@@ -189,4 +189,15 @@
     <string name="suggestion_overlay_title">Bubble over screenshots</string>
     <string name="suggestion_overlay_desc">Needs overlay permission. If denied, suggestions use notifications instead.</string>
     <string name="suggestion_overlay_grant">Allow overlay</string>
+    <string name="permission_title">Why full image access?</string>
+    <string name="permission_body">Tarjomak reads only new screenshot entries to offer translation. Images never leave your phone. You can skip this and still use photo picker, share and clipboard without any permission.</string>
+    <string name="permission_partial_title">Only selected photos are allowed</string>
+    <string name="permission_partial_body">Android partial photo access cannot reveal new screenshots. Choose full access to get suggestions, or keep using picker, share and clipboard with zero permissions.</string>
+    <string name="permission_denied_title">Image access is denied</string>
+    <string name="permission_denied_body">Suggestions stay off and Tarjomak never asks again. Picker, share and clipboard still work. You can allow access later in system settings.</string>
+    <string name="permission_allow">Allow full access</string>
+    <string name="permission_not_now">Not now</string>
+    <string name="permission_open_settings">Open system settings</string>
+    <string name="permission_close">Close</string>
+    <string name="permission_zero_mode_hint">Zero-permission mode remains fully available.</string>
 </resources>

@@ -189,4 +189,15 @@
     <string name="suggestion_overlay_title">Пузырь поверх скриншотов</string>
     <string name="suggestion_overlay_desc">Нужно разрешение на показ поверх окон. Если отказано, предложения приходят уведомлениями.</string>
     <string name="suggestion_overlay_grant">Разрешить поверх окон</string>
+    <string name="permission_title">Зачем полный доступ к изображениям?</string>
+    <string name="permission_body">Tarjomak читает только новые строки скриншотов, чтобы предложить перевод. Изображения не покидают телефон. Можно пропустить и пользоваться выбором фото, отправкой и буфером обмена без разрешений.</string>
+    <string name="permission_partial_title">Разрешены только выбранные фото</string>
+    <string name="permission_partial_body">Частичный доступ Android не показывает новые скриншоты. Выберите полный доступ для предложений или пользуйтесь выбором фото, отправкой и буфером обмена без разрешений.</string>
+    <string name="permission_denied_title">Доступ к изображениям запрещён</string>
+    <string name="permission_denied_body">Предложения остаются выключенными, и Tarjomak больше не спрашивает. Выбор фото, отправка и буфер обмена работают. Разрешить можно позже в настройках системы.</string>
+    <string name="permission_allow">Разрешить полный доступ</string>
+    <string name="permission_not_now">Не сейчас</string>
+    <string name="permission_open_settings">Открыть настройки системы</string>
+    <string name="permission_close">Закрыть</string>
+    <string name="permission_zero_mode_hint">Режим без разрешений по-прежнему полностью доступен.</string>
 </resources>

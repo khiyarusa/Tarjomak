@@ -15,12 +15,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -32,7 +34,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.tarjomak.app.R
+import com.tarjomak.app.capture.AppVisibility
 import com.tarjomak.app.capture.HealthSnapshot
+import com.tarjomak.app.capture.MediaAccessLevel
+import com.tarjomak.app.capture.MediaPermissionPolicy
 import com.tarjomak.app.capture.OemFamily
 import com.tarjomak.app.capture.ScreenshotHealth
 import com.tarjomak.app.capture.ScreenshotWatchService
@@ -46,23 +51,29 @@ fun ScreenshotSettingsSection() {
     var enabled by remember { mutableStateOf(prefs.suggestionEnabled) }
     var running by remember { mutableStateOf(ScreenshotWatchService.running) }
     var paused by remember { mutableStateOf(ScreenshotWatchService.pausedState) }
-    var permissionGranted by remember { mutableStateOf(hasMediaPermission(context)) }
+    var accessLevel by remember { mutableStateOf(MediaPermissionPolicy.currentLevel(context)) }
+    var showExplanation by remember { mutableStateOf(false) }
+    var requestedOnce by remember { mutableStateOf(false) }
+    val permissionGranted = accessLevel == MediaAccessLevel.FULL
     var bubbleEnabled by remember { mutableStateOf(prefs.bubbleOverlayEnabled) }
     val overlayGranted = Settings.canDrawOverlays(context)
-    val permission = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-        Manifest.permission.READ_MEDIA_IMAGES
-    } else {
-        Manifest.permission.READ_EXTERNAL_STORAGE
-    }
-    val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        permissionGranted = granted
-        if (granted) {
+    val permissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions(),
+    ) {
+        requestedOnce = true
+        accessLevel = MediaPermissionPolicy.currentLevel(context)
+        if (accessLevel == MediaAccessLevel.FULL) {
             prefs.suggestionEnabled = true
             enabled = true
             ScreenshotWatchService.start(context)
             running = true
             paused = false
+            showExplanation = false
         }
+    }
+    val requestPermissions: () -> Unit = {
+        requestedOnce = true
+        permissionLauncher.launch(MediaPermissionPolicy.permissionsToRequest(Build.VERSION.SDK_INT).toTypedArray())
     }
     val oem = ScreenshotHealth.detectOem(Build.MANUFACTURER)
     val health = ScreenshotHealth.evaluate(
@@ -101,14 +112,15 @@ fun ScreenshotSettingsSection() {
                 if (!enabled) {
                     Button(
                         onClick = {
-                            if (permissionGranted) {
+                            accessLevel = MediaPermissionPolicy.currentLevel(context)
+                            if (accessLevel == MediaAccessLevel.FULL) {
                                 prefs.suggestionEnabled = true
                                 enabled = true
                                 ScreenshotWatchService.start(context)
                                 running = true
                                 paused = false
                             } else {
-                                permissionLauncher.launch(permission)
+                                showExplanation = true
                             }
                         },
                         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
@@ -214,11 +226,53 @@ fun ScreenshotSettingsSection() {
     }
 }
 
-private fun hasMediaPermission(context: android.content.Context): Boolean {
-    val permission = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-        Manifest.permission.READ_MEDIA_IMAGES
-    } else {
-        Manifest.permission.READ_EXTERNAL_STORAGE
+    if (showExplanation) {
+        val isDeniedAfterRequest = requestedOnce && accessLevel == MediaAccessLevel.DENIED
+        val isPartial = accessLevel == MediaAccessLevel.PARTIAL
+        val title = when {
+            isPartial -> stringResource(R.string.permission_partial_title)
+            isDeniedAfterRequest -> stringResource(R.string.permission_denied_title)
+            else -> stringResource(R.string.permission_title)
+        }
+        val body = when {
+            isPartial -> stringResource(R.string.permission_partial_body)
+            isDeniedAfterRequest -> stringResource(R.string.permission_denied_body)
+            else -> stringResource(R.string.permission_body)
+        }
+        AlertDialog(
+            onDismissRequest = { showExplanation = false },
+            title = { Text(title) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(body, style = MaterialTheme.typography.bodyMedium)
+                    Text(
+                        text = stringResource(R.string.permission_zero_mode_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            },
+            confirmButton = {
+                when {
+                    isDeniedAfterRequest -> TextButton(onClick = {
+                        showExplanation = false
+                        val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                            data = Uri.fromParts("package", context.packageName, null)
+                        }
+                        context.startActivity(intent)
+                    }) { Text(stringResource(R.string.permission_open_settings)) }
+                    isPartial -> TextButton(onClick = requestPermissions) {
+                        Text(stringResource(R.string.permission_allow))
+                    }
+                    else -> TextButton(onClick = requestPermissions) {
+                        Text(stringResource(R.string.permission_allow))
+                    }
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showExplanation = false }) {
+                    Text(stringResource(if (isDeniedAfterRequest) R.string.permission_close else R.string.permission_not_now))
+                }
+            },
+        )
     }
-    return ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
-}

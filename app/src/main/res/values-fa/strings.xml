@@ -189,4 +189,15 @@
     <string name="suggestion_overlay_title">حباب روی اسکرین‌شات</string>
     <string name="suggestion_overlay_desc">به مجوز نمایش روی برنامه‌ها نیاز دارد. اگر رد شود، پیشنهادها با اعلان می‌آیند.</string>
     <string name="suggestion_overlay_grant">اجازه نمایش روی برنامه‌ها</string>
+    <string name="permission_title">چرا دسترسی کامل به تصاویر؟</string>
+    <string name="permission_body">ترجمک فقط ردیف‌های اسکرین‌شات تازه را می‌خواند تا پیشنهاد ترجمه بدهد. تصاویر هرگز از گوشی خارج نمی‌شوند. می‌توانی رد کنی و همچنان از انتخاب عکس، اشتراک‌گذاری و کلیپ‌بورد بدون هیچ مجوزی استفاده کنی.</string>
+    <string name="permission_partial_title">فقط عکس‌های انتخاب‌شده مجاز هستند</string>
+    <string name="permission_partial_body">دسترسی جزئی اندروید نمی‌تواند اسکرین‌شات‌های تازه را نشان دهد. برای پیشنهادها دسترسی کامل را انتخاب کن، یا با انتخاب عکس، اشتراک‌گذاری و کلیپ‌بورد بدون مجوز ادامه بده.</string>
+    <string name="permission_denied_title">دسترسی به تصاویر رد شد</string>
+    <string name="permission_denied_body">پیشنهادها خاموش می‌مانند و ترجمک دیگر سؤال نمی‌پرسد. انتخاب عکس، اشتراک‌گذاری و کلیپ‌بورد همچنان کار می‌کنند. بعداً می‌توانی از تنظیمات سیستم اجازه بدهی.</string>
+    <string name="permission_allow">اجازه دسترسی کامل</string>
+    <string name="permission_not_now">حالا نه</string>
+    <string name="permission_open_settings">باز کردن تنظیمات سیستم</string>
+    <string name="permission_close">بستن</string>
+    <string name="permission_zero_mode_hint">حالت بدون مجوز همچنان کامل در دسترس است.</string>
 </resources>
