@@ -24,6 +24,7 @@ import androidx.core.content.ContextCompat
 import com.tarjomak.app.MainActivity
 import com.tarjomak.app.R
 import com.tarjomak.app.data.SettingsStore
+import android.app.NotificationManager
 
 /** Opt-in foreground watcher for new screenshot rows in MediaStore. */
 class ScreenshotWatchService : Service() {
@@ -148,6 +149,7 @@ class ScreenshotWatchService : Service() {
             nowMs = now,
             overlayPermission = android.provider.Settings.canDrawOverlays(this),
             bubbleEnabled = prefs.bubbleOverlayEnabled,
+            dndActive = prefs.respectDnd && isDndActive(),
         )
         when (SuggestionPolicy.channel(policyConfig)) {
             SuggestionChannel.NONE -> Unit
@@ -185,10 +187,21 @@ class ScreenshotWatchService : Service() {
                 prefs.pauseToday()
                 bubble = null
             },
+            onNever = {
+                prefs.suggestionEnabled = false
+                bubble = null
+                stopForeground(STOP_FOREGROUND_REMOVE)
+                stopSelf()
+            },
             onDismiss = { bubble = null },
         )
         bubble = overlay
         overlay.show()
+    }
+
+    private fun isDndActive(): Boolean {
+        val manager = getSystemService(NotificationManager::class.java) ?: return false
+        return manager.currentInterruptionFilter != NotificationManager.INTERRUPTION_FILTER_ALL
     }
 
     @SuppressLint("MissingPermission")

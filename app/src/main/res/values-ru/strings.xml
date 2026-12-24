@@ -308,4 +308,14 @@
     <string name="gallery_switch">Анимированный переключатель</string>
     <string name="gallery_slider">Слайдер</string>
     <string name="gallery_spacing_note">Отступы 4/8/12/16/24/32/48 · цель 48dp · движение 80/150/250/400ms</string>
+    <string name="home_more_tools">Ещё инструменты</string>
+    <string name="home_less_tools">Скрыть инструменты</string>
+    <string name="action_cancel_processing">Отмена</string>
+    <string name="suggestion_bubble_never">Никогда</string>
+    <string name="result_copy_original">Копировать оригинал</string>
+    <string name="result_copy_translation">Копировать перевод</string>
+    <string name="result_save_history">Сохранить в историю</string>
+    <string name="result_saved_feedback">Сохранено в историю</string>
+    <string name="settings_respect_dnd">Уважать режим «Не беспокоить»</string>
+    <string name="settings_respect_dnd_desc">Не показывать предложения скриншотов во время режима «Не беспокоить» или фокуса.</string>
 </resources>

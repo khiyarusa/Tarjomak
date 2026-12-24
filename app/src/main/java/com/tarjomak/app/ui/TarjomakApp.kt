@@ -68,6 +68,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -117,6 +118,7 @@ import com.tarjomak.app.ui.result.ResultData
 import com.tarjomak.app.ui.ds2.ComponentGalleryScreen
 import com.tarjomak.app.ui.ds2.DsButton
 import com.tarjomak.app.ui.ds2.DsCard
+import com.tarjomak.app.ui.ds2.ShimmerBox
 import com.tarjomak.app.ui.result.ResultScreen
 import com.tarjomak.app.ui.navigation.AppDestination
 import com.tarjomak.app.ui.theme.LocalLightMode
@@ -377,6 +379,8 @@ private fun HomeScreen(
     var resultData by remember { mutableStateOf<ResultData?>(null) }
     var translationProgress by remember { mutableStateOf<Pair<Int, Int>?>(null) }
     var resumedFromJournal by remember { mutableStateOf(false) }
+    var runId by remember { mutableIntStateOf(0) }
+    var showMoreTools by remember { mutableStateOf(false) }
     val ocrEngine = remember { MlKitLatinEngine() }
     val profile = remember { DevicePerformance.currentProfile(context) }
     val directionKey = "${direction.sourceLang}->${direction.targetLang}"
@@ -452,7 +456,7 @@ private fun HomeScreen(
         onExternalImportConsumed()
     }
 
-    LaunchedEffect(pendingUri) {
+    LaunchedEffect(pendingUri, runId) {
         val uri = pendingUri ?: return@LaunchedEffect
         importState = ImportUiState.Loading
         ocrState = OcrUiState.Idle
@@ -708,12 +712,20 @@ private fun HomeScreen(
         }
 
         TextButton(
-            onClick = pasteClipboard,
+            onClick = { showMoreTools = !showMoreTools },
             modifier = Modifier.fillMaxWidth(),
         ) {
-            Icon(Icons.Rounded.ContentPaste, contentDescription = null)
-            Spacer(Modifier.width(8.dp))
-            Text(stringResource(R.string.action_paste_clipboard))
+            Text(stringResource(if (showMoreTools) R.string.home_less_tools else R.string.home_more_tools))
+        }
+        if (showMoreTools) {
+            TextButton(
+                onClick = pasteClipboard,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Icon(Icons.Rounded.ContentPaste, contentDescription = null)
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.action_paste_clipboard))
+            }
         }
 
         ImportStatusCard(
@@ -721,7 +733,30 @@ private fun HomeScreen(
             retryAction = retryAction,
             onChooseAnother = launchPicker,
             onPasteAgain = pasteClipboard,
+            scanning = ocrState is OcrUiState.Loading,
         )
+
+        val busy = importState is ImportUiState.Loading ||
+            ocrState is OcrUiState.Loading ||
+            (translationProgress?.let { it.first < it.second } == true)
+        if (busy) {
+            OutlinedButton(
+                onClick = {
+                    runId += 1
+                    pendingUri = null
+                    importState = ImportUiState.Idle
+                    ocrState = OcrUiState.Idle
+                    resultData = null
+                    translationProgress = null
+                    resumedFromJournal = false
+                    JobJournal(context).clear()
+                },
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+            ) {
+                Text(stringResource(R.string.action_cancel_processing))
+            }
+        }
 
         if (resumedFromJournal) {
             Text(
@@ -839,6 +874,7 @@ private fun ImportStatusCard(
     retryAction: RetryAction,
     onChooseAnother: () -> Unit,
     onPasteAgain: () -> Unit,
+    scanning: Boolean = false,
 ) {
     val palette = MaterialTheme.colorScheme
     when (state) {
@@ -873,15 +909,24 @@ private fun ImportStatusCard(
                     style = MaterialTheme.typography.titleMedium,
                     color = palette.onSurface,
                 )
-                Image(
-                    bitmap = state.image.bitmap.asImageBitmap(),
-                    contentDescription = stringResource(R.string.import_preview_description),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(max = 220.dp)
-                        .clip(RoundedCornerShape(16.dp)),
-                    contentScale = ContentScale.Fit,
-                )
+                Box {
+                    Image(
+                        bitmap = state.image.bitmap.asImageBitmap(),
+                        contentDescription = stringResource(R.string.import_preview_description),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(max = 220.dp)
+                            .clip(RoundedCornerShape(16.dp)),
+                        contentScale = ContentScale.Fit,
+                    )
+                    if (scanning) {
+                        Box(
+                            modifier = Modifier
+                                .matchParentSize()
+                                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)),
+                        )
+                    }
+                }
                 Text(
                     text = stringResource(
                         R.string.import_ready_detail,
@@ -969,22 +1014,13 @@ private fun OcrStatusCard(state: OcrUiState) {
     val palette = MaterialTheme.colorScheme
     when (state) {
         OcrUiState.Idle -> Unit
-        OcrUiState.Loading -> Card(
-            shape = RoundedCornerShape(22.dp),
-            colors = CardDefaults.cardColors(containerColor = palette.surfaceVariant),
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.5.dp)
-                Text(
-                    text = stringResource(R.string.ocr_processing),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = palette.onSurfaceVariant,
-                )
-            }
+        OcrUiState.Loading -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            ShimmerBox(heightDp = 56)
+            Text(
+                text = stringResource(R.string.ocr_processing),
+                style = MaterialTheme.typography.bodyMedium,
+                color = palette.onSurfaceVariant,
+            )
         }
         is OcrUiState.Done -> Card(
             shape = RoundedCornerShape(22.dp),

@@ -308,4 +308,14 @@
     <string name="gallery_switch">Animated switch</string>
     <string name="gallery_slider">Slider</string>
     <string name="gallery_spacing_note">Spacing 4/8/12/16/24/32/48 · targets 48dp · motion 80/150/250/400ms</string>
+    <string name="home_more_tools">More tools</string>
+    <string name="home_less_tools">Hide tools</string>
+    <string name="action_cancel_processing">Cancel</string>
+    <string name="suggestion_bubble_never">Never</string>
+    <string name="result_copy_original">Copy original</string>
+    <string name="result_copy_translation">Copy translation</string>
+    <string name="result_save_history">Save to history</string>
+    <string name="result_saved_feedback">Saved to history</string>
+    <string name="settings_respect_dnd">Respect Do Not Disturb</string>
+    <string name="settings_respect_dnd_desc">Do not show screenshot suggestions during Do Not Disturb or focus mode.</string>
 </resources>

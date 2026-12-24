@@ -12,6 +12,7 @@ data class SuggestionPolicyConfig(
     val minIntervalMs: Long = 20_000L,
     val overlayPermission: Boolean = true,
     val bubbleEnabled: Boolean = true,
+    val dndActive: Boolean = false,
 )
 
 sealed interface SuggestionDecision {
@@ -25,6 +26,7 @@ enum class SuppressReason {
     PAUSED_TODAY,
     QUIET_HOURS,
     FREQUENCY_CAP,
+    DND,
 }
 
 enum class SuggestionChannel {
@@ -38,6 +40,7 @@ object SuggestionPolicy {
         if (!config.enabled) return SuggestionDecision.Suppress(SuppressReason.DISABLED)
         if (config.ownAppForeground) return SuggestionDecision.Suppress(SuppressReason.OWN_APP_FOREGROUND)
         if (config.pausedToday) return SuggestionDecision.Suppress(SuppressReason.PAUSED_TODAY)
+        if (config.dndActive) return SuggestionDecision.Suppress(SuppressReason.DND)
         if (isQuietHour(config)) return SuggestionDecision.Suppress(SuppressReason.QUIET_HOURS)
         val last = config.lastSuggestionAtMs
         if (last != null && config.nowMs - last < config.minIntervalMs) {

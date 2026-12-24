@@ -308,4 +308,14 @@
     <string name="gallery_switch">کلید انیمیشنی</string>
     <string name="gallery_slider">اسلایدر</string>
     <string name="gallery_spacing_note">فاصله ۴/۸/۱۲/۱۶/۲۴/۳۲/۴۸ · هدف لمسی ۴۸dp · حرکت ۸۰/۱۵۰/۲۵۰/۴۰۰ms</string>
+    <string name="home_more_tools">ابزارهای بیشتر</string>
+    <string name="home_less_tools">بستن ابزارها</string>
+    <string name="action_cancel_processing">لغو</string>
+    <string name="suggestion_bubble_never">هرگز</string>
+    <string name="result_copy_original">کپی متن اصلی</string>
+    <string name="result_copy_translation">کپی ترجمه</string>
+    <string name="result_save_history">ذخیره در تاریخچه</string>
+    <string name="result_saved_feedback">در تاریخچه ذخیره شد</string>
+    <string name="settings_respect_dnd">احترام به مزاحم نشوید</string>
+    <string name="settings_respect_dnd_desc">در حالت مزاحم نشوید یا تمرکز، پیشنهاد اسکرین‌شات نشان داده نشود.</string>
 </resources>

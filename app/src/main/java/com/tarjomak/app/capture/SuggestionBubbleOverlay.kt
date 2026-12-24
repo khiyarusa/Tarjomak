@@ -1,6 +1,8 @@
 package com.tarjomak.app.capture
 
+import android.animation.ObjectAnimator
 import android.content.Context
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.drawable.GradientDrawable
@@ -14,6 +16,7 @@ import android.view.WindowManager
 import android.view.animation.OvershootInterpolator
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.ProgressBar
 import android.widget.TextView
 import com.tarjomak.app.R
 import kotlin.math.abs
@@ -24,12 +27,14 @@ class SuggestionBubbleOverlay(
     private val reducedMotion: Boolean = false,
     private val onTranslate: () -> Unit,
     private val onPauseToday: () -> Unit,
+    private val onNever: () -> Unit,
     private val onDismiss: () -> Unit,
 ) {
     private val appContext = context.applicationContext
     private val windowManager = appContext.getSystemService(WindowManager::class.java)
     private val handler = Handler(Looper.getMainLooper())
     private var view: View? = null
+    private var progressAnimator: ObjectAnimator? = null
 
     fun show() {
         if (!Settings.canDrawOverlays(appContext) || view != null) return
@@ -37,7 +42,7 @@ class SuggestionBubbleOverlay(
         val paddingH = (14 * density).toInt()
         val paddingV = (9 * density).toInt()
         val layout = LinearLayout(appContext).apply {
-            orientation = LinearLayout.HORIZONTAL
+            orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(paddingH, paddingV, paddingH, paddingV)
             elevation = 10 * density
@@ -47,6 +52,10 @@ class SuggestionBubbleOverlay(
                 setColor(Color.parseColor("#E600695C"))
             }
         }
+        val row = LinearLayout(appContext).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
         val icon = ImageView(appContext).apply {
             setImageResource(R.drawable.ic_stat_tarjomak)
             setColorFilter(Color.WHITE)
@@ -55,18 +64,40 @@ class SuggestionBubbleOverlay(
             text = appContext.getString(R.string.suggestion_bubble_text)
             setTextColor(Color.WHITE)
             textSize = 15f
-            setPadding((8 * density).toInt(), 0, 0, 0)
+            setPadding((8 * density).toInt(), 0, (10 * density).toInt(), 0)
         }
-        layout.addView(icon, LinearLayout.LayoutParams((22 * density).toInt(), (22 * density).toInt()))
-        layout.addView(label)
-        layout.setOnClickListener {
+        val never = TextView(appContext).apply {
+            text = appContext.getString(R.string.suggestion_bubble_never)
+            setTextColor(Color.WHITE)
+            textSize = 12f
+            setPadding((8 * density).toInt(), (6 * density).toInt(), (8 * density).toInt(), (6 * density).toInt())
+            setOnClickListener {
+                dismiss()
+                onNever()
+            }
+        }
+        row.addView(icon, LinearLayout.LayoutParams((22 * density).toInt(), (22 * density).toInt()))
+        row.addView(label)
+        row.addView(never)
+        layout.addView(row)
+        val progress = ProgressBar(appContext, null, android.R.attr.progressBarStyleHorizontal).apply {
+            max = 1000
+            this.progress = 1000
+            progressTintList = ColorStateList.valueOf(Color.WHITE)
+        }
+        layout.addView(progress, LinearLayout.LayoutParams((160 * density).toInt(), (3 * density).toInt()))
+        row.setOnClickListener {
             dismiss()
             onTranslate()
         }
-        layout.setOnLongClickListener {
+        row.setOnLongClickListener {
             dismiss()
             onPauseToday()
             true
+        }
+        layout.setOnClickListener {
+            dismiss()
+            onTranslate()
         }
         var downX = 0f
         layout.setOnTouchListener { _, event ->
@@ -115,6 +146,10 @@ class SuggestionBubbleOverlay(
                 animation.scaleX(1f).scaleY(1f).setInterpolator(OvershootInterpolator(1.2f))
             }
             animation.setDuration(if (reducedMotion) 120L else 350L).start()
+            progressAnimator = ObjectAnimator.ofInt(progress, "progress", 1000, 0).apply {
+                duration = AUTO_DISMISS_MS
+                start()
+            }
             handler.postDelayed({ dismiss() }, AUTO_DISMISS_MS)
         } catch (_: RuntimeException) {
             view = null
@@ -123,6 +158,8 @@ class SuggestionBubbleOverlay(
 
     fun dismiss() {
         handler.removeCallbacksAndMessages(null)
+        progressAnimator?.cancel()
+        progressAnimator = null
         view?.let { current ->
             try {
                 windowManager.removeView(current)

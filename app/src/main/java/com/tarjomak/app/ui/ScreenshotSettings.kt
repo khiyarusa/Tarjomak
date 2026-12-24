@@ -56,6 +56,7 @@ fun ScreenshotSettingsSection() {
     var requestedOnce by remember { mutableStateOf(false) }
     val permissionGranted = accessLevel == MediaAccessLevel.FULL
     var bubbleEnabled by remember { mutableStateOf(prefs.bubbleOverlayEnabled) }
+    var respectDnd by remember { mutableStateOf(prefs.respectDnd) }
     val overlayGranted = Settings.canDrawOverlays(context)
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions(),
@@ -160,6 +161,26 @@ fun ScreenshotSettingsSection() {
                             Text(stringResource(R.string.screenshot_disable))
                         }
                     }
+                }
+                Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(R.string.settings_respect_dnd),
+                            style = MaterialTheme.typography.titleSmall,
+                        )
+                        Text(
+                            text = stringResource(R.string.settings_respect_dnd_desc),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Switch(
+                        checked = respectDnd,
+                        onCheckedChange = {
+                            respectDnd = it
+                            prefs.respectDnd = it
+                        },
+                    )
                 }
                 Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                     Column(modifier = Modifier.weight(1f)) {

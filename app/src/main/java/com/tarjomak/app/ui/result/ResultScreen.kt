@@ -1,5 +1,7 @@
 package com.tarjomak.app.ui.result
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
@@ -76,13 +78,16 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import com.tarjomak.app.R
+import com.tarjomak.app.data.HistoryStore
 import com.tarjomak.app.ocr.NormalizedBox
 import com.tarjomak.app.translate.EnFaTranslator
 import com.tarjomak.app.translate.FaEnTranslator
 import com.tarjomak.app.translate.TranslationDirection
 import com.tarjomak.app.translate.Translator
 import com.tarjomak.app.ui.accessibility.AccessibilityPolicy
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlin.math.abs
 
 data class ResultBlockUi(
@@ -128,6 +133,8 @@ fun ResultScreen(result: ResultData, onClose: () -> Unit) {
     var editing by remember { mutableStateOf(false) }
     var editText by remember { mutableStateOf("") }
     var editFailed by remember { mutableStateOf(false) }
+    var sheetCopied by remember { mutableStateOf(false) }
+    var sheetSaved by remember { mutableStateOf(false) }
     val translator: Translator = remember(result.direction) {
         if (result.direction == TranslationDirection.FA_EN) FaEnTranslator() else EnFaTranslator()
     }
@@ -153,6 +160,8 @@ fun ResultScreen(result: ResultData, onClose: () -> Unit) {
     LaunchedEffect(selected) {
         editing = false
         editFailed = false
+        sheetCopied = false
+        sheetSaved = false
     }
 
     val exportAndShare: () -> Unit = {
@@ -577,6 +586,48 @@ fun ResultScreen(result: ResultData, onClose: () -> Unit) {
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    TextButton(onClick = {
+                        val clipboard = context.getSystemService(ClipboardManager::class.java)
+                        clipboard?.setPrimaryClip(ClipData.newPlainText("Tarjomak original", block.original))
+                        sheetCopied = true
+                    }) { Text(stringResource(R.string.result_copy_original)) }
+                    TextButton(onClick = {
+                        val clipboard = context.getSystemService(ClipboardManager::class.java)
+                        clipboard?.setPrimaryClip(ClipData.newPlainText("Tarjomak translation", block.translated))
+                        sheetCopied = true
+                    }) { Text(stringResource(R.string.result_copy_translation)) }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    TextButton(onClick = {
+                        scope.launch {
+                            withContext(Dispatchers.IO) {
+                                HistoryStore(context).add(
+                                    originalText = block.original,
+                                    translatedText = block.translated,
+                                    direction = result.direction.name,
+                                    ocrVersion = "result",
+                                    modelVersion = result.direction.packId ?: "demo",
+                                )
+                            }
+                            sheetSaved = true
+                        }
+                    }) { Text(stringResource(R.string.result_save_history)) }
+                }
+                if (sheetCopied) {
+                    Text(
+                        text = stringResource(R.string.text_copy_done),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
+                if (sheetSaved) {
+                    Text(
+                        text = stringResource(R.string.result_saved_feedback),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
                 Spacer(Modifier.height(2.dp))
                 val percent = (block.confidence.coerceIn(0f, 1f) * 100).toInt()
                 Text(

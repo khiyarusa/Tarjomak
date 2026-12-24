@@ -51,6 +51,18 @@ class SuggestionPolicyTest {
     }
 
     @Test
+    fun dndAndFocusModeSuppressSuggestions() {
+        assertEquals(
+            SuggestionDecision.Suppress(SuppressReason.DND),
+            SuggestionPolicy.decide(base().copy(dndActive = true)),
+        )
+        assertEquals(
+            SuggestionChannel.NONE,
+            SuggestionPolicy.channel(base().copy(dndActive = true)),
+        )
+    }
+
+    @Test
     fun overlayDeniedFallsBackToNotification() {
         assertEquals(SuggestionChannel.BUBBLE, SuggestionPolicy.channel(base()))
         assertEquals(

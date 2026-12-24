@@ -51,6 +51,10 @@ class SettingsStore(context: Context) {
         get() = prefs.getBoolean(KEY_HIGH_CONTRAST, false)
         set(value) = prefs.edit().putBoolean(KEY_HIGH_CONTRAST, value).apply()
 
+    var respectDnd: Boolean
+        get() = prefs.getBoolean(KEY_RESPECT_DND, true)
+        set(value) = prefs.edit().putBoolean(KEY_RESPECT_DND, value).apply()
+
     var bubbleOverlayEnabled: Boolean
         get() = prefs.getBoolean(KEY_BUBBLE_OVERLAY, true)
         set(value) = prefs.edit().putBoolean(KEY_BUBBLE_OVERLAY, value).apply()
@@ -93,6 +97,7 @@ class SettingsStore(context: Context) {
         const val KEY_BIOMETRIC_LOCK = "biometric_lock"
         const val KEY_SUGGESTION_ENABLED = "suggestion_enabled"
         const val KEY_HIGH_CONTRAST = "high_contrast"
+        const val KEY_RESPECT_DND = "respect_dnd"
         const val KEY_BUBBLE_OVERLAY = "bubble_overlay_enabled"
         const val KEY_QUIET_START = "quiet_hours_start"
         const val KEY_QUIET_END = "quiet_hours_end"

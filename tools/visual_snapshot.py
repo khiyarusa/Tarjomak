@@ -35,6 +35,8 @@ SCREENS = [
     ("packs", "settings_models", ["pack_status_missing", "action_import_pack", "pack_rollback"]),
     ("about", "settings_about", ["settings_about_version", "quality_note", "about_creator"]),
     ("component_gallery", "gallery_title", ["gallery_spacing_note", "gallery_primary", "gallery_loading"]),
+    ("suggestion_bubble", "suggestion_bubble_text", ["suggestion_notification_body", "action_translate", "action_dismiss"]),
+    ("reader", "result_title", ["result_original_label", "result_translation_label", "result_copy_translation"]),
 ]
 
 
