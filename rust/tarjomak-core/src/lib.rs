@@ -29,6 +29,7 @@ pub mod quality_mode;
 pub mod registry;
 pub mod rerank;
 pub mod routing;
+pub mod security;
 pub mod sentence;
 pub mod spikes;
 pub mod translate;
