@@ -20,6 +20,7 @@ pub mod metrics;
 pub mod mixed_language;
 pub mod normalize;
 pub mod ocr;
+pub mod ocr_quality;
 pub mod online;
 pub mod pack;
 pub mod pack_v2;

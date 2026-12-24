@@ -102,6 +102,7 @@ import com.tarjomak.app.importer.ShareImport
 import com.tarjomak.app.ocr.MlKitLatinEngine
 import com.tarjomak.app.ocr.OcrImageInput
 import com.tarjomak.app.ocr.OcrOutcome
+import com.tarjomak.app.ocr.OcrQualityPolicy
 import com.tarjomak.app.ocr.OcrResult
 import com.tarjomak.app.quick.AppCommand
 import com.tarjomak.app.translate.EnFaTranslator
@@ -521,7 +522,10 @@ private fun HomeScreen(
                                         original = block.text,
                                         translated = translated?.translatedText ?: block.text,
                                         box = block.box,
-                                        confidence = block.confidence,
+                                        confidence = OcrQualityPolicy.calibrateConfidence(
+                                            block.confidence,
+                                            outcome.result.engineId,
+                                        ),
                                         needsReview = translated?.needsReview ?: true,
                                     )
                                 },
