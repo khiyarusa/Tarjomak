@@ -15,6 +15,7 @@ pub mod layout;
 
 pub mod normalize;
 pub mod ocr;
+pub mod online;
 pub mod pack;
 pub mod pipeline;
 pub mod placeholder;
