@@ -4,7 +4,7 @@
 - [x] Product, requirements, architecture, OCR, translation, screenshot-detection, UI, privacy, performance, testing, release docs
 - [x] Stages 00–39 (small stages)
 - [x] 15 agent skills in `.opencode/skills/`
-- [ ] Implementation stages 00–69 (in progress; evidence below)
+- [x] Implementation stages 00–69 (implemented in order; evidence below)
 
 ## Evidence log
 | Date | Item | Commit | CI | Notes |

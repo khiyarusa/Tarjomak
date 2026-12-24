@@ -8,11 +8,11 @@
 - Screenshot suggestion bubble (opt-in) + share/import/clipboard paths with zero broad permissions
 - On-device OCR + Bergamot offline translation (en↔fa packs)
 - Persian cards overlaid on the original layout, before/after slider, tap-a-block detail
-- Rust core + Kotlin/Jetpack Compose lively UI, Persian RTL / English LTR
+- Rust core + Kotlin/Jetpack Compose lively UI, Persian RTL primary + Russian + English
 - Main offline build declares **no INTERNET permission**
 
 ## Status
-1.0.0 release candidate line complete through stages 00–69 (see `PROGRESS.md`); offline build targets arm64 with no INTERNET permission. Real MPL-2.0 Bergamot model packs are imported/bundled separately; device-lab macrobenchmarks and human corpus review remain explicit release gates documented in `PROGRESS.md`.
+1.0.0 release line complete through stages 00–69 (see `PROGRESS.md`); offline build targets arm64 with no INTERNET permission. Real MPL-2.0 Bergamot model packs are imported/bundled separately; device-lab macrobenchmarks and human corpus review remain explicit release gates documented in `PROGRESS.md`.
 
 ## Docs
 Start with `docs/00-product-vision.md`, then `docs/01-requirements.md` and `AGENTS.md`.
