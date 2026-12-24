@@ -173,6 +173,7 @@ class ScreenshotWatchService : Service() {
         NotificationManagerCompat.from(this).notify(NOTIF_SUGGESTION_ID, notification)
     }
 
+    @SuppressLint("MissingPermission")
     private fun updateNotification() {
         if (!running) return
         NotificationManagerCompat.from(this).notify(NOTIF_STATUS_ID, buildStatusNotification())
