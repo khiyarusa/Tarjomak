@@ -10,6 +10,8 @@ pub mod ensemble;
 pub mod flavor;
 pub mod glossary;
 pub mod grouping;
+pub mod layout;
+
 pub mod normalize;
 pub mod ocr;
 pub mod pack;
