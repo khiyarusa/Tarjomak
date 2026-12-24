@@ -3,7 +3,8 @@ set -eux
 API="$1"
 LOCALE="$2"
 LOCALE_TAG="$3"
-APK=$(find app-debug -name '*.apk' | head -1)
+APK=$(find app-debug -name '*x86_64*.apk' | head -1)
+if [ -z "$APK" ]; then APK=$(find app-debug -name '*.apk' | head -1); fi
 test -n "$APK"
 adb install -r "$APK"
 if [ "$LOCALE" != "en" ]; then
